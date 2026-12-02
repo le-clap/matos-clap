@@ -19,7 +19,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-9 text-sm text-content placeholder:text-content-faint outline-none transition-colors focus:border-primary/70 focus:ring-2 focus:ring-primary/25"
+        className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-9 text-sm text-content placeholder:text-content-faint outline-none transition-colors focus:border-ink-300"
       />
       {value && (
         <button

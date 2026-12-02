@@ -1,44 +1,43 @@
-import {
-  ArrowRight,
-  ClipboardList,
-  Package,
-  PackageCheck,
-  ScrollText,
-  TriangleAlert,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
+import 'dayjs/locale/fr';
+import type { LoanPublic } from '@/client';
 import { useAuth } from '@/auth/AuthContext';
 import { PageHeader } from '@/components/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LoanStatusBadge, RequestStatusBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
-import { useCatalogs, useItems } from '@/hooks/useInventory';
 import { useLoans } from '@/hooks/useLoans';
 import { useRequests } from '@/hooks/useRequests';
-import { formatDateShort } from '@/lib/format';
+import { formatDateShort, formatWeekday } from '@/lib/format';
 import { isOverdue } from '@/lib/loanStatus';
 import { cn } from '@/lib/utils';
+import { PackageCheck } from 'lucide-react';
 
+/** Today's call sheet: what goes out, what comes back, what is late. */
 export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const pending = useRequests({ processed: false, limit: 5 });
-  const activeLoans = useLoans({ status: 'active', limit: 100 });
-  const recentLoans = useLoans({ limit: 5 });
-  const catalogs = useCatalogs();
-  const items = useItems();
+  const pending = useRequests({ processed: false, limit: 1 });
+  const scheduled = useLoans({ status: 'scheduled', limit: 100 });
+  const active = useLoans({ status: 'active', limit: 100 });
 
-  const maintenanceCount = items.data?.filter((i) => i.availability === 'maintenance').length ?? 0;
-  const overdueCount = activeLoans.data?.items.filter(isOverdue).length ?? 0;
+  const today = dayjs();
+  const endOfToday = today.endOf('day');
+  const activeLoans = active.data?.items ?? [];
 
-  // Flatten active loans into the individual articles currently out.
-  const outItems = (activeLoans.data?.items ?? []).flatMap((loan) =>
+  // Scheduled loans due to start today, or earlier and still not handed over.
+  const departures = (scheduled.data?.items ?? []).filter((l) =>
+    dayjs(l.start_date).isBefore(endOfToday),
+  );
+  const returns = activeLoans.filter(
+    (l) => !isOverdue(l) && dayjs(l.end_date).isSame(today, 'day'),
+  );
+  const late = activeLoans.filter(isOverdue).sort((a, b) => a.end_date.localeCompare(b.end_date));
+
+  const outItems = activeLoans.flatMap((loan) =>
     loan.loaned_items
       .filter((li) => !li.actual_return_date)
       .map((li) => ({
@@ -51,146 +50,86 @@ export function DashboardPage() {
       })),
   );
 
+  const pendingCount = pending.data?.total ?? 0;
+  const nextRequest = pending.data?.items[0];
+  const title = today.locale('fr').format('dddd D MMMM');
+
   return (
     <div>
       <PageHeader
-        title={`Bonjour, ${user?.name.split(' ')[0] ?? ''}`}
-        description="Vue d'ensemble de l'activité du parc matériel."
+        title={title.charAt(0).toUpperCase() + title.slice(1)}
+        description={`Bonjour ${user?.name.split(' ')[0] ?? ''}, voici ce qui se passe aujourd'hui.`}
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          icon={ClipboardList}
-          label="Demandes en attente"
-          value={pending.data?.total}
-          loading={pending.isLoading}
+      {pendingCount > 0 && (
+        <Link
           to="/admin/requests"
-          tone="warning"
-        />
-        <StatCard
-          icon={ScrollText}
-          label="Prêts en cours"
-          value={activeLoans.data?.total}
-          loading={activeLoans.isLoading}
-          to="/admin/loans"
-          tone="success"
-        />
-        <StatCard
-          icon={Package}
-          label="Références"
-          value={catalogs.data?.length}
-          loading={catalogs.isLoading}
-          to="/admin/inventory"
-        />
-        <StatCard
-          icon={Wrench}
-          label="En maintenance"
-          value={maintenanceCount}
-          loading={items.isLoading}
-          tone={maintenanceCount > 0 ? 'warning' : 'neutral'}
-        />
-      </div>
-
-      {overdueCount > 0 && (
-        <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-bg px-4 py-3 text-sm">
-          <TriangleAlert className="size-5 shrink-0 text-brand-400" />
-          <span className="text-brand-200">
-            <strong>{overdueCount}</strong> prêt(s) en cours ont dépassé leur date de retour prévue.
+          className="mb-8 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg bg-surface px-4 py-3 transition-colors hover:bg-surface-raised"
+        >
+          <span className="font-display text-2xl font-bold tabular-nums">{pendingCount}</span>
+          <span>
+            demande{pendingCount > 1 ? 's attendent' : ' attend'} une réponse
+            {nextRequest && (
+              <span className="text-content-muted">
+                , la plus proche pour le {formatWeekday(nextRequest.start_date)}
+              </span>
+            )}
           </span>
-          <Link
-            to="/admin/loans"
-            className="ml-auto shrink-0 font-medium text-brand-300 hover:underline"
-          >
-            Voir
-          </Link>
-        </div>
+          <span className="ml-auto text-sm font-medium underline-offset-2 hover:underline">
+            Les traiter
+          </span>
+        </Link>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <ListHeader title="Demandes à traiter" to="/admin/requests" icon={ClipboardList} />
-          <CardBody className="flex flex-col gap-1 p-2">
-            {pending.isLoading ? (
-              <SkeletonRows />
-            ) : pending.data && pending.data.items.length > 0 ? (
-              pending.data.items.map((req) => (
-                <Link
-                  key={req.id}
-                  to={`/admin/requests/${req.id}`}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-raised"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{req.borrower.name}</p>
-                    <p className="truncate text-xs text-content-faint">
-                      {req.requested_catalogs.length} référence(s) ·{' '}
-                      {formatDateShort(req.start_date)}
-                    </p>
-                  </div>
-                  <RequestStatusBadge refused={req.refused} loanId={req.loan_id} />
-                  <ArrowRight className="size-4 text-content-faint" />
-                </Link>
-              ))
-            ) : (
-              <Empty label="Aucune demande en attente" />
-            )}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <ListHeader title="Prêts récents" to="/admin/loans" icon={ScrollText} />
-          <CardBody className="flex flex-col gap-1 p-2">
-            {recentLoans.isLoading ? (
-              <SkeletonRows />
-            ) : recentLoans.data && recentLoans.data.items.length > 0 ? (
-              recentLoans.data.items.map((loan) => (
-                <Link
-                  key={loan.id}
-                  to={`/admin/loans/${loan.id}`}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-raised"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{loan.borrower.name}</p>
-                    <p className="truncate text-xs text-content-faint">
-                      {loan.loaned_items.length} article(s) · {formatDateShort(loan.start_date)}
-                    </p>
-                  </div>
-                  {isOverdue(loan) ? (
-                    <Badge tone="danger" dot>
-                      Retard
-                    </Badge>
-                  ) : (
-                    <LoanStatusBadge status={loan.status} />
-                  )}
-                  <ArrowRight className="size-4 text-content-faint" />
-                </Link>
-              ))
-            ) : (
-              <Empty label="Aucun prêt enregistré" />
-            )}
-          </CardBody>
-        </Card>
+      <div className="grid gap-8 lg:grid-cols-3">
+        <SheetColumn
+          title="Sorties"
+          loans={departures}
+          loading={scheduled.isLoading}
+          empty="Rien à remettre aujourd'hui."
+          meta={(l) =>
+            dayjs(l.start_date).isSame(today, 'day')
+              ? dayjs(l.start_date).format('HH:mm')
+              : `prévu le ${formatWeekday(l.start_date)}`
+          }
+        />
+        <SheetColumn
+          title="Retours"
+          loans={returns}
+          loading={active.isLoading}
+          empty="Aucun retour prévu aujourd'hui."
+          meta={(l) => dayjs(l.end_date).format('HH:mm')}
+        />
+        <SheetColumn
+          title="En retard"
+          late
+          loans={late}
+          loading={active.isLoading}
+          empty="Aucun prêt en retard."
+          meta={(l) => {
+            const days = today.diff(dayjs(l.end_date), 'day');
+            return days < 1 ? "depuis aujourd'hui" : `${days} jour${days > 1 ? 's' : ''}`;
+          }}
+        />
       </div>
 
-      <div className="mt-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <PackageCheck className="size-5 text-content-faint" />
-            Matériel actuellement sorti
-          </h2>
-          {!activeLoans.isLoading && (
-            <span className="text-sm text-content-muted">
+      <div className="mt-12">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-2xl font-semibold">Matériel dehors</h2>
+          {!active.isLoading && (
+            <span className="text-sm text-content-muted tabular-nums">
               {outItems.length} article{outItems.length > 1 ? 's' : ''}
             </span>
           )}
         </div>
 
-        {activeLoans.isLoading ? (
-          <Skeleton className="h-40 rounded-[var(--radius-card)]" />
+        {active.isLoading ? (
+          <Skeleton className="h-40 rounded-lg" />
         ) : outItems.length === 0 ? (
           <EmptyState
             icon={PackageCheck}
-            title="Rien dehors"
-            description="Aucun matériel n'est actuellement prêté."
+            title="Tout est rangé"
+            description="Aucun matériel n'est prêté en ce moment."
           />
         ) : (
           <Table>
@@ -216,13 +155,11 @@ export function DashboardPage() {
                     </div>
                   </Td>
                   <Td>
-                    <div className="flex items-center gap-2">
-                      <span className="text-content-muted">{formatDateShort(o.endDate)}</span>
-                      {o.overdue && (
-                        <Badge tone="danger" dot>
-                          En retard
-                        </Badge>
-                      )}
+                    <div className="flex items-center gap-3">
+                      <span className="text-content-muted tabular-nums">
+                        {formatDateShort(o.endDate)}
+                      </span>
+                      {o.overdue && <Badge tone="danger">En retard</Badge>}
                     </div>
                   </Td>
                 </Tr>
@@ -235,76 +172,68 @@ export function DashboardPage() {
   );
 }
 
-const toneStyles = {
-  neutral: 'text-content-muted',
-  success: 'text-success',
-  warning: 'text-warning',
-};
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
+function SheetColumn({
+  title,
+  loans,
   loading,
-  to,
-  tone = 'neutral',
+  empty,
+  meta,
+  late = false,
 }: {
-  icon: LucideIcon;
-  label: string;
-  value?: number;
-  loading?: boolean;
-  to?: string;
-  tone?: keyof typeof toneStyles;
+  title: string;
+  loans: LoanPublic[];
+  loading: boolean;
+  empty: string;
+  meta: (loan: LoanPublic) => string;
+  late?: boolean;
 }) {
-  const content = (
-    <Card className={cn('transition-colors', to && 'hover:border-border-strong')}>
-      <CardBody className="flex items-center gap-4">
-        <div
-          className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-raised',
-            toneStyles[tone],
-          )}
-        >
-          <Icon className="size-5" />
-        </div>
-        <div className="min-w-0">
-          {loading ? (
-            <Skeleton className="h-7 w-12" />
-          ) : (
-            <p className="text-2xl font-bold tabular-nums leading-none">{value ?? 0}</p>
-          )}
-          <p className="mt-1.5 truncate text-[13px] text-content-muted">{label}</p>
-        </div>
-      </CardBody>
-    </Card>
-  );
-  return to ? <Link to={to}>{content}</Link> : content;
-}
-
-function ListHeader({ title, to, icon: Icon }: { title: string; to: string; icon: LucideIcon }) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Icon className="size-4 text-content-faint" />
+    <section className="min-w-0">
+      <h2
+        className={cn(
+          'flex items-baseline gap-2 border-b-2 pb-2 font-display text-2xl font-semibold',
+          late && loans.length > 0 ? 'border-primary' : 'border-content',
+        )}
+      >
         {title}
-      </h3>
-      <Link to={to} className="text-sm text-content-muted transition-colors hover:text-content">
-        Tout voir
-      </Link>
-    </div>
+        {!loading && (
+          <span className="font-sans text-sm font-medium text-content-faint">{loans.length}</span>
+        )}
+      </h2>
+      {loading ? (
+        <div className="mt-3 flex flex-col gap-2">
+          <Skeleton className="h-12 rounded-lg" />
+          <Skeleton className="h-12 rounded-lg" />
+        </div>
+      ) : loans.length === 0 ? (
+        <p className="py-4 text-sm text-content-faint">{empty}</p>
+      ) : (
+        <ul>
+          {loans.map((loan) => (
+            <li key={loan.id} className="border-b border-border">
+              <Link
+                to={`/admin/loans/${loan.id}`}
+                className="-mx-2 block rounded-lg px-2 py-2.5 transition-colors hover:bg-surface"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate font-medium">{loan.borrower.name}</span>
+                  <span
+                    className={cn(
+                      'shrink-0 text-sm tabular-nums',
+                      late ? 'text-brand-400' : 'text-content-muted',
+                    )}
+                  >
+                    {meta(loan)}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-[13px] text-content-faint">
+                  {loan.loaned_items.map((li) => li.item.name).join(', ')}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
-}
-
-function SkeletonRows() {
-  return (
-    <>
-      {Array.from({ length: 4 }).map((_, i) => (
-        <Skeleton key={i} className="h-12 rounded-lg" />
-      ))}
-    </>
-  );
-}
-
-function Empty({ label }: { label: string }) {
-  return <p className="px-3 py-8 text-center text-sm text-content-faint">{label}</p>;
 }

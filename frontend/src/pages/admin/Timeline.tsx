@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { LoanTimelineEntry } from '@/client';
 import { PageHeader } from '@/components/PageHeader';
-import { Card, CardBody } from '@/components/ui/Card';
 import { DateRangeField } from '@/components/ui/DateRangeField';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -65,18 +64,16 @@ export function AdminTimelinePage() {
         description="Visualisez les prêts qui se chevauchent sur une période."
       />
 
-      <Card className="mb-5">
-        <CardBody>
-          <DateRangeField
-            start={start}
-            end={end}
-            onStartChange={(v) => setRange((r) => ({ ...r, start: v }))}
-            onEndChange={(v) => setRange((r) => ({ ...r, end: v }))}
-            startLabel="Du"
-            endLabel="Au"
-          />
-        </CardBody>
-      </Card>
+      <div className="mb-6 max-w-2xl">
+        <DateRangeField
+          start={start}
+          end={end}
+          onStartChange={(v) => setRange((r) => ({ ...r, start: v }))}
+          onEndChange={(v) => setRange((r) => ({ ...r, end: v }))}
+          startLabel="Du"
+          endLabel="Au"
+        />
+      </div>
 
       {!valid ? (
         <EmptyState
@@ -93,61 +90,59 @@ export function AdminTimelinePage() {
           description="Ajustez les dates pour afficher les prêts planifiés ou en cours."
         />
       ) : (
-        <Card>
-          <CardBody className="overflow-x-auto">
-            <div className="min-w-160">
-              <div className="relative mb-3 ml-44 h-5 border-b border-border">
-                {dayMarks.map((m, i) => (
-                  <span
-                    key={i}
-                    className="absolute -translate-x-1/2 text-[10px] text-content-faint"
-                    style={{ left: `${m.left}%` }}
-                  >
-                    {m.label}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                {displayData.loans.map((entry) => {
-                  const { left, width } = pos(entry);
-                  return (
-                    <div key={entry.loan_id} className="flex items-center gap-3">
-                      <div className="w-40 shrink-0 truncate text-right text-sm">
-                        <span className="font-medium">{entry.borrower.name}</span>
-                        <span className="block text-[11px] text-content-faint">
-                          {entry.items.length} article(s)
-                        </span>
-                      </div>
-                      <div className="relative h-9 flex-1 rounded-lg bg-surface-raised/50">
-                        {dayMarks.map((m, i) => (
-                          <span
-                            key={i}
-                            className="absolute top-0 h-full w-px bg-border/60"
-                            style={{ left: `${m.left}%` }}
-                          />
-                        ))}
-                        <button
-                          onClick={() => navigate(`/admin/loans/${entry.loan_id}`)}
-                          className={cn(
-                            'absolute top-1 flex h-7 items-center overflow-hidden rounded-md border px-2 text-[11px] font-medium text-ink-950 transition-transform hover:scale-[1.01]',
-                            statusBar[entry.status] ?? statusBar.returned,
-                          )}
-                          style={{ left: `${left}%`, width: `${width}%` }}
-                          title={`${entry.borrower.name} · ${formatDateShort(entry.start_date)} → ${formatDateShort(entry.end_date)}`}
-                        >
-                          <span className="truncate">
-                            {entry.items.map((it) => it.name).join(', ')}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+        <div className="overflow-x-auto border-y border-border py-4">
+          <div className="min-w-160">
+            <div className="relative mb-3 ml-44 h-5 border-b border-border">
+              {dayMarks.map((m, i) => (
+                <span
+                  key={i}
+                  className="absolute -translate-x-1/2 text-[10px] text-content-faint"
+                  style={{ left: `${m.left}%` }}
+                >
+                  {m.label}
+                </span>
+              ))}
             </div>
-          </CardBody>
-        </Card>
+
+            <div className="flex flex-col gap-2">
+              {displayData.loans.map((entry) => {
+                const { left, width } = pos(entry);
+                return (
+                  <div key={entry.loan_id} className="flex items-center gap-3">
+                    <div className="w-40 shrink-0 truncate text-right text-sm">
+                      <span className="font-medium">{entry.borrower.name}</span>
+                      <span className="block text-[11px] text-content-faint">
+                        {entry.items.length} article(s)
+                      </span>
+                    </div>
+                    <div className="relative h-9 flex-1 rounded-lg bg-surface-raised/50">
+                      {dayMarks.map((m, i) => (
+                        <span
+                          key={i}
+                          className="absolute top-0 h-full w-px bg-border/60"
+                          style={{ left: `${m.left}%` }}
+                        />
+                      ))}
+                      <button
+                        onClick={() => navigate(`/admin/loans/${entry.loan_id}`)}
+                        className={cn(
+                          'absolute top-1 flex h-7 items-center overflow-hidden rounded-md border px-2 text-[11px] font-medium text-ink-950 transition-transform hover:scale-[1.01]',
+                          statusBar[entry.status] ?? statusBar.returned,
+                        )}
+                        style={{ left: `${left}%`, width: `${width}%` }}
+                        title={`${entry.borrower.name} · ${formatDateShort(entry.start_date)} → ${formatDateShort(entry.end_date)}`}
+                      >
+                        <span className="truncate">
+                          {entry.items.map((it) => it.name).join(', ')}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

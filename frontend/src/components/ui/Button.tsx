@@ -7,15 +7,14 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'subtl
 type Size = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-primary text-primary-contrast hover:bg-primary-hover active:bg-primary-strong shadow-sm shadow-brand-900/40',
+  primary: 'bg-primary text-primary-contrast hover:bg-primary-hover active:bg-primary-strong',
   secondary:
     'bg-surface-raised text-content border border-border hover:bg-surface-hover hover:border-border-strong',
   outline: 'border border-border-strong text-content hover:bg-surface-raised',
   ghost: 'text-content-muted hover:bg-surface-raised hover:text-content',
-  subtle: 'bg-surface-hover text-content hover:bg-ink-700',
+  subtle: 'bg-surface-hover text-content hover:bg-ink-600',
   danger:
-    'border border-danger/40 bg-danger-bg text-brand-300 hover:bg-primary-strong hover:border-transparent hover:text-white',
+    'border border-danger/40 text-brand-300 hover:bg-primary-strong hover:border-transparent hover:text-white',
 };
 
 const sizes: Record<Size, string> = {
@@ -48,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const classes = cn(
-      'inline-flex select-none items-center justify-center whitespace-nowrap font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50',
+      'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-content/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50',
       variants[variant],
       sizes[size],
       className,

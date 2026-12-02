@@ -271,6 +271,31 @@ def test_available_items_busy_item_moves_to_unavailable(
     assert item.id in unavailable_ids
 
 
+def test_catalogs_availability_counts(client, session, f_user, f_token, f_category, f_catalog, f_item, f_loan):
+    cat = f_category()
+    cameras = f_catalog(cat, "FX3")
+    busy = f_item(cameras)
+    f_item(cameras)
+    f_item(cameras, availability=Availability.MAINTENANCE)  # not a bookable unit
+    f_item(cameras, deleted=True)
+    f_item(f_catalog(cat, "Private only"), availability=Availability.PRIVATE)
+    f_loan(f_user(AccessLevel.USER), f_user(AccessLevel.CLAP), [busy], start=dt(1), end=dt(5))
+    token = f_token(f_user(AccessLevel.USER))
+
+    r = client.get("/api/catalogs/availability", params={"start_date": iso(0), "end_date": iso(7)}, headers=auth(token))
+    assert r.status_code == 200
+    assert r.json() == [{"catalog_id": cameras.id, "available": 1, "total": 2}]
+
+    # Outside the loan, both units are free.
+    r = client.get(
+        "/api/catalogs/availability", params={"start_date": iso(10), "end_date": iso(12)}, headers=auth(token)
+    )
+    assert r.json() == [{"catalog_id": cameras.id, "available": 2, "total": 2}]
+
+    r = client.get("/api/catalogs/availability", params={"start_date": iso(7), "end_date": iso(0)}, headers=auth(token))
+    assert r.status_code == 422
+
+
 # ── Image gallery ───────────────────────────────────────────────────────────
 
 

@@ -45,3 +45,11 @@ class CatalogPublic(BaseModel):
     category: CategoryPublic
     image_path: str | None = None
     images: list[CatalogImagePublic] = []
+
+
+class CatalogAvailabilityCount(BaseModel):
+    """How many bookable units of a catalog are free over a date range."""
+
+    catalog_id: int
+    available: int
+    total: int

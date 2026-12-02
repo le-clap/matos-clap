@@ -5,8 +5,10 @@ import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { BookingDatesButton } from '@/features/cart/BookingDates';
+import { useCart } from '@/features/cart/CartContext';
 import { CatalogCard } from '@/features/catalog/CatalogCard';
-import { useCatalogs, useCategories } from '@/hooks/useInventory';
+import { useCatalogs, useCatalogsAvailability, useCategories } from '@/hooks/useInventory';
 import { useTableView, type ViewConfig } from '@/lib/tableView';
 import { cn } from '@/lib/utils';
 
@@ -26,43 +28,57 @@ export function CatalogPage() {
     [catalogs, categoryId],
   );
   const { rows: filtered, search, setSearch } = useTableView(inCategory, CATALOG_VIEW);
+  const { start, end, datesValid } = useCart();
+  const { data: availability } = useCatalogsAvailability(
+    datesValid && start ? start.toISOString() : '',
+    datesValid && end ? end.toISOString() : '',
+    datesValid,
+  );
 
   return (
     <div>
       <PageHeader
         title="Catalogue"
-        description="Parcourez le matériel disponible et ajoutez-le à votre demande de prêt."
+        description="Le nombre d'unités libres dépend des dates choisies en haut de la page."
+        action={<BookingDatesButton className="sm:hidden" />}
       />
 
-      <div className="mb-5 flex flex-col gap-3">
+      <div className="mb-6 flex flex-col-reverse gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
+        <div className="-mb-px flex gap-6 overflow-x-auto">
+          {categories && categories.length > 0 && (
+            <>
+              <Tab
+                active={categoryId === null}
+                count={catalogs?.length}
+                onClick={() => setCategoryId(null)}
+              >
+                Tout
+              </Tab>
+              {categories.map((cat) => (
+                <Tab
+                  key={cat.id}
+                  active={categoryId === cat.id}
+                  count={catalogs?.filter((c) => c.category.id === cat.id).length}
+                  onClick={() => setCategoryId(cat.id)}
+                >
+                  {cat.name}
+                </Tab>
+              ))}
+            </>
+          )}
+        </div>
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Rechercher un appareil, une catégorie…"
-          className="max-w-md"
+          placeholder="Rechercher"
+          className="mb-3 w-full sm:max-w-64"
         />
-        {categories && categories.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <Chip active={categoryId === null} onClick={() => setCategoryId(null)}>
-              Tout
-            </Chip>
-            {categories.map((cat) => (
-              <Chip
-                key={cat.id}
-                active={categoryId === cat.id}
-                onClick={() => setCategoryId(cat.id)}
-              >
-                {cat.name}
-              </Chip>
-            ))}
-          </div>
-        )}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[3/4] rounded-[var(--radius-card)]" />
+            <Skeleton key={i} className="aspect-4/3 rounded-lg" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -76,9 +92,13 @@ export function CatalogPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
           {filtered.map((catalog) => (
-            <CatalogCard key={catalog.id} catalog={catalog} />
+            <CatalogCard
+              key={catalog.id}
+              catalog={catalog}
+              availability={availability?.get(catalog.id)}
+            />
           ))}
         </div>
       )}
@@ -86,26 +106,32 @@ export function CatalogPage() {
   );
 }
 
-function Chip({
+function Tab({
   active,
+  count,
   onClick,
   children,
 }: {
   active: boolean;
+  count?: number;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors',
+        'whitespace-nowrap border-b-2 pb-3 text-[15px] font-medium transition-colors',
         active
-          ? 'border-primary/40 bg-danger-bg text-brand-200'
-          : 'border-border text-content-muted hover:border-border-strong hover:text-content',
+          ? 'border-content text-content'
+          : 'border-transparent text-content-muted hover:text-content',
       )}
     >
       {children}
+      {count !== undefined && (
+        <span className="ml-1.5 text-[13px] text-content-faint tabular-nums">{count}</span>
+      )}
     </button>
   );
 }

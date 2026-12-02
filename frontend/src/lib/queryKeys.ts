@@ -7,6 +7,8 @@ export const qk = {
 
   catalogs: ['catalogs'] as const,
   catalog: (id: number) => ['catalogs', id] as const,
+  catalogsAvailability: (start: string, end: string) =>
+    ['catalogs', 'availability', start, end] as const,
   catalogAvailability: (id: number, start: string, end: string) =>
     ['catalogs', id, 'availability', start, end] as const,
 

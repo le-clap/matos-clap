@@ -3,18 +3,20 @@ import { cn } from '@/lib/utils';
 
 type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'info' | 'accent' | 'danger';
 
-const tones: Record<Tone, string> = {
-  neutral: 'bg-surface-hover text-content-muted border-border',
-  brand: 'bg-danger-bg text-brand-300 border-primary/30',
-  success: 'bg-success-bg text-success border-success/30',
-  warning: 'bg-warning-bg text-warning border-warning/30',
-  info: 'bg-info-bg text-info border-info/30',
-  accent: 'bg-accent-bg text-accent border-accent/30',
-  danger: 'bg-danger-bg text-brand-300 border-primary/30',
+// Status reads as a coloured dot and a word; only "danger" tints the text.
+const dots: Record<Tone, string> = {
+  neutral: 'bg-content-faint',
+  brand: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  info: 'bg-info',
+  accent: 'bg-accent',
+  danger: 'bg-primary',
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
+  /** Kept for API compatibility: every non-neutral badge shows its dot. */
   dot?: boolean;
 }
 
@@ -25,16 +27,31 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
+  // A plain neutral badge is a tag (catalog name, "+2"), not a status.
+  if (tone === 'neutral' && !dot) {
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center rounded bg-surface-raised px-2 py-0.5 text-xs font-medium text-content-muted',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </span>
+    );
+  }
+
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-        tones[tone],
+        'inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium',
+        tone === 'danger' ? 'text-brand-400' : 'text-content-muted',
         className,
       )}
       {...props}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current opacity-80" />}
+      <span className={cn('size-[7px] shrink-0 rounded-full', dots[tone])} />
       {children}
     </span>
   );

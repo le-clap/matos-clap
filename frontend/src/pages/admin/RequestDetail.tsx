@@ -1,14 +1,11 @@
 import {
   Ban,
-  CalendarRange,
   Check,
   CheckCircle2,
-  Phone,
   RotateCcw,
   ScrollText,
   Search,
   TriangleAlert,
-  User as UserIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -19,10 +16,10 @@ import type {
   RequestRecommendationsResponse,
 } from '@/client';
 import { PageHeader } from '@/components/PageHeader';
-import { Avatar } from '@/components/ui/Avatar';
+import { Slate } from '@/components/Slate';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader, Section } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DateRangeField } from '@/components/ui/DateRangeField';
 import { Field } from '@/components/ui/Field';
@@ -34,7 +31,7 @@ import { useItems } from '@/hooks/useInventory';
 import { useLoanMutations } from '@/hooks/useLoans';
 import { useRequest, useRequestMutations, useRequestRecommendations } from '@/hooks/useRequests';
 import { ApiError } from '@/lib/api';
-import { formatDateShort, formatMoney } from '@/lib/format';
+import { formatMoney, formatWeekday } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import dayjs, { Dayjs } from 'dayjs';
 
@@ -86,9 +83,18 @@ export function AdminRequestDetailPage() {
         }
       />
 
+      <Slate
+        className="mb-6"
+        fields={[
+          { label: 'Demandeur', value: request.borrower.name },
+          { label: 'Téléphone', value: request.phone_number },
+          { label: 'Sortie souhaitée', value: formatWeekday(request.start_date) },
+          { label: 'Retour souhaité', value: formatWeekday(request.end_date) },
+        ]}
+      />
+
       {request.refused ? (
         <RefusedNotice
-          request={request}
           reopening={setStatus.isPending}
           onReopen={async () => {
             await setStatus.mutateAsync({ id: request.id, status: 'pending' });
@@ -128,98 +134,46 @@ export function AdminRequestDetailPage() {
 /** Shown when the request has already been turned into a loan. */
 function ProcessedNotice({ request }: { request: RequestPublic }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <Card>
-        <CardBody className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-success-bg text-success">
-            <CheckCircle2 className="size-6" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Demande traitée</h3>
-            <p className="mt-1 max-w-sm text-sm text-content-muted">
-              Cette demande a déjà été transformée en prêt. Il n'est plus possible d'en créer un
-              second.
-            </p>
-          </div>
-          <Link
-            to={`/admin/loans/${request.loan_id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-300 hover:underline"
-          >
-            <ScrollText className="size-4" />
-            Voir le prêt #{request.loan_id}
-          </Link>
-        </CardBody>
-      </Card>
-
-      <Card>
-        <CardHeader title="Informations" />
-        <CardBody className="flex flex-col gap-3 text-sm">
-          <InfoRow icon={UserIcon} label="Demandeur">
-            <div className="flex items-center gap-2">
-              <Avatar name={request.borrower.name} size="sm" />
-              {request.borrower.name}
-            </div>
-          </InfoRow>
-          <InfoRow icon={Phone} label="Téléphone">
-            {request.phone_number}
-          </InfoRow>
-          <InfoRow icon={CalendarRange} label="Période souhaitée">
-            {formatDateShort(request.start_date)} → {formatDateShort(request.end_date)}
-          </InfoRow>
-        </CardBody>
-      </Card>
+    <div>
+      <div className="flex flex-col items-center gap-4 py-12 text-center">
+        <CheckCircle2 className="size-8 text-success" strokeWidth={1.5} />
+        <div>
+          <h3 className="font-display text-2xl font-semibold">Demande traitée</h3>
+          <p className="mt-1 max-w-sm text-sm text-content-muted">
+            Cette demande a déjà été transformée en prêt. Il n'est plus possible d'en créer un
+            second.
+          </p>
+        </div>
+        <Link
+          to={`/admin/loans/${request.loan_id}`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-2 hover:text-content-muted"
+        >
+          <ScrollText className="size-4" />
+          Voir le prêt #{request.loan_id}
+        </Link>
+      </div>
     </div>
   );
 }
 
 /** Shown when the request has been refused. */
-function RefusedNotice({
-  request,
-  onReopen,
-  reopening,
-}: {
-  request: RequestPublic;
-  onReopen: () => void;
-  reopening: boolean;
-}) {
+function RefusedNotice({ onReopen, reopening }: { onReopen: () => void; reopening: boolean }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <Card>
-        <CardBody className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-danger-bg text-brand-400">
-            <Ban className="size-6" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Demande refusée</h3>
-            <p className="mt-1 max-w-sm text-sm text-content-muted">
-              Cette demande a été refusée. Vous pouvez la rouvrir pour la remettre en attente et
-              éventuellement créer un prêt.
-            </p>
-          </div>
-          <Button variant="secondary" loading={reopening} onClick={onReopen}>
-            <RotateCcw className="size-4" />
-            Rouvrir la demande
-          </Button>
-        </CardBody>
-      </Card>
-
-      <Card>
-        <CardHeader title="Informations" />
-        <CardBody className="flex flex-col gap-3 text-sm">
-          <InfoRow icon={UserIcon} label="Demandeur">
-            <div className="flex items-center gap-2">
-              <Avatar name={request.borrower.name} size="sm" />
-              {request.borrower.name}
-            </div>
-          </InfoRow>
-          <InfoRow icon={Phone} label="Téléphone">
-            {request.phone_number}
-          </InfoRow>
-          <InfoRow icon={CalendarRange} label="Période souhaitée">
-            {formatDateShort(request.start_date)} → {formatDateShort(request.end_date)}
-          </InfoRow>
-        </CardBody>
-      </Card>
+    <div>
+      <div className="flex flex-col items-center gap-4 py-12 text-center">
+        <Ban className="size-8 text-brand-400" strokeWidth={1.5} />
+        <div>
+          <h3 className="font-display text-2xl font-semibold">Demande refusée</h3>
+          <p className="mt-1 max-w-sm text-sm text-content-muted">
+            Cette demande a été refusée. Vous pouvez la rouvrir pour la remettre en attente et
+            éventuellement créer un prêt.
+          </p>
+        </div>
+        <Button variant="secondary" loading={reopening} onClick={onReopen}>
+          <RotateCcw className="size-4" />
+          Rouvrir la demande
+        </Button>
+      </div>
     </div>
   );
 }
@@ -336,157 +290,132 @@ function Workspace({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <div className="flex flex-col gap-6">
-        <Card>
-          <CardHeader
-            title="Sélection du matériel"
-            description="Cochez les articles à inclure. Les recommandations du système sont pré-sélectionnées."
-          />
-          <CardBody className="flex flex-col gap-5">
-            {recs.recommendations.map((rec) => (
-              <div key={rec.requested_catalog_id}>
-                <div className="mb-2 flex items-center justify-between">
-                  <h4 className="font-medium">
-                    {rec.catalog.name}
-                    <span className="ml-2 text-sm font-normal text-content-faint">
-                      {rec.requested_quantity} demandé(s)
-                    </span>
-                  </h4>
-                  <span className="text-xs text-content-faint">
-                    {rec.candidate_items.length} candidat(s)
+    <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="flex flex-col gap-10">
+        <Section
+          title="Sélection du matériel"
+          description="Les articles recommandés sont déjà cochés."
+          className="flex flex-col gap-6"
+        >
+          {recs.recommendations.map((rec) => (
+            <div key={rec.requested_catalog_id}>
+              <div className="mb-2 flex items-center justify-between">
+                <h4 className="font-medium">
+                  {rec.catalog.name}
+                  <span className="ml-2 text-sm font-normal text-content-faint">
+                    {rec.requested_quantity} demandé(s)
                   </span>
-                </div>
-                {(rec.warnings ?? []).map((w, i) => (
-                  <p
-                    key={i}
-                    className="mb-2 flex items-center gap-1.5 rounded-lg border border-warning/30 bg-warning-bg px-2.5 py-1.5 text-xs text-warning"
-                  >
-                    <TriangleAlert className="size-3.5" /> {w}
-                  </p>
-                ))}
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {rec.candidate_items.map((item) => (
-                    <CandidateItem
-                      key={item.item_id}
-                      item={item}
-                      deposit={depositByItem.get(item.item_id)}
-                      selected={selected.has(item.item_id)}
-                      onToggle={() => toggle(item.item_id)}
-                    />
-                  ))}
-                  {rec.candidate_items.length === 0 && (
-                    <p className="text-sm text-content-faint">
-                      Aucun article disponible pour ce matériel.
-                    </p>
-                  )}
-                </div>
+                </h4>
+                <span className="text-xs text-content-faint">
+                  {rec.candidate_items.length} candidat(s)
+                </span>
               </div>
-            ))}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Ajouter d'autres articles"
-            description="Recherchez n'importe quel article de l'inventaire, même hors des catalogues demandés."
-          />
-          <CardBody className="flex flex-col gap-3">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-content-faint" />
-              <input
-                value={itemSearch}
-                onChange={(e) => setItemSearch(e.target.value)}
-                placeholder="Rechercher un article ou une référence…"
-                className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-content placeholder:text-content-faint outline-none transition-colors focus:border-primary/70 focus:ring-2 focus:ring-primary/25"
-              />
-            </div>
-
-            {itemSearch.trim() && (
+              {(rec.warnings ?? []).map((w, i) => (
+                <p key={i} className="mb-2 flex items-center gap-1.5 text-[13px] text-warning">
+                  <TriangleAlert className="size-3.5" /> {w}
+                </p>
+              ))}
               <div className="grid gap-2 sm:grid-cols-2">
-                {extraMatches.length === 0 ? (
-                  <p className="text-sm text-content-faint">Aucun article trouvé.</p>
-                ) : (
-                  extraMatches.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => toggle(item.id)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-lg border p-2.5 text-left transition-colors',
-                        selected.has(item.id)
-                          ? 'border-primary/50 bg-danger-bg'
-                          : 'border-border hover:border-border-strong hover:bg-surface-raised',
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          'flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-                          selected.has(item.id)
-                            ? 'border-primary bg-primary text-white'
-                            : 'border-border-strong',
-                        )}
-                      >
-                        {selected.has(item.id) && <Check className="size-3.5" />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{item.name}</p>
-                        <p className="truncate text-[11px] text-content-faint">
-                          {item.catalog.name}
-                        </p>
-                      </div>
-                    </button>
-                  ))
+                {rec.candidate_items.map((item) => (
+                  <CandidateItem
+                    key={item.item_id}
+                    item={item}
+                    deposit={depositByItem.get(item.item_id)}
+                    selected={selected.has(item.item_id)}
+                    onToggle={() => toggle(item.item_id)}
+                  />
+                ))}
+                {rec.candidate_items.length === 0 && (
+                  <p className="text-sm text-content-faint">
+                    Aucun article disponible pour ce matériel.
+                  </p>
                 )}
               </div>
-            )}
+            </div>
+          ))}
+        </Section>
 
-            {extraSelected.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
-                {extraSelected.map((id) => (
-                  <span
-                    key={id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-danger-bg px-2.5 py-1 text-xs text-brand-200"
+        <Section
+          title="Ajouter d'autres articles"
+          description="N'importe quel article de l'inventaire, même hors des catalogues demandés."
+          className="flex flex-col gap-3"
+        >
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-content-faint" />
+            <input
+              value={itemSearch}
+              onChange={(e) => setItemSearch(e.target.value)}
+              placeholder="Rechercher un article ou une référence…"
+              className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-content placeholder:text-content-faint outline-none transition-colors focus:border-ink-300"
+            />
+          </div>
+
+          {itemSearch.trim() && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {extraMatches.length === 0 ? (
+                <p className="text-sm text-content-faint">Aucun article trouvé.</p>
+              ) : (
+                extraMatches.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggle(item.id)}
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg border p-2.5 text-left transition-colors',
+                      selected.has(item.id)
+                        ? 'border-content/50 bg-surface-raised'
+                        : 'border-border hover:border-border-strong hover:bg-surface-raised',
+                    )}
                   >
-                    {itemById.get(id)?.name ?? `#${id}`}
-                    <button
-                      onClick={() => toggle(id)}
-                      className="text-brand-300/70 hover:text-brand-200"
-                      aria-label="Retirer"
+                    <div
+                      className={cn(
+                        'flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
+                        selected.has(item.id)
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-border-strong',
+                      )}
                     >
-                      ✕
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </CardBody>
-        </Card>
+                      {selected.has(item.id) && <Check className="size-3.5" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{item.name}</p>
+                      <p className="truncate text-[11px] text-content-faint">{item.catalog.name}</p>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+
+          {extraSelected.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
+              {extraSelected.map((id) => (
+                <span
+                  key={id}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-surface-raised px-2.5 py-1 text-xs text-content"
+                >
+                  {itemById.get(id)?.name ?? `#${id}`}
+                  <button
+                    onClick={() => toggle(id)}
+                    className="text-content-faint hover:text-content"
+                    aria-label="Retirer"
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </Section>
       </div>
 
       <div className="flex flex-col gap-6">
-        <Card>
-          <CardHeader title="Informations" />
-          <CardBody className="flex flex-col gap-3 text-sm">
-            <InfoRow icon={UserIcon} label="Demandeur">
-              <div className="flex items-center gap-2">
-                <Avatar name={request.borrower.name} size="sm" />
-                {request.borrower.name}
-              </div>
-            </InfoRow>
-            <InfoRow icon={Phone} label="Téléphone">
-              {request.phone_number}
-            </InfoRow>
-            <InfoRow icon={CalendarRange} label="Période souhaitée">
-              {formatDateShort(request.start_date)} → {formatDateShort(request.end_date)}
-            </InfoRow>
-            {request.reason && (
-              <div className="rounded-lg bg-surface-raised p-3 text-content-muted">
-                {request.reason}
-              </div>
-            )}
-          </CardBody>
-        </Card>
+        {request.reason && (
+          <div className="border-l-2 border-border-strong pl-4">
+            <p className="text-[13px] text-content-faint">Motif</p>
+            <p className="mt-1 text-content-muted">{request.reason}</p>
+          </div>
+        )}
 
         <Card>
           <CardHeader
@@ -552,7 +481,7 @@ function CandidateItem({
       className={cn(
         'flex items-center gap-3 rounded-lg border p-2.5 text-left transition-colors',
         selected
-          ? 'border-primary/50 bg-danger-bg'
+          ? 'border-content/50 bg-surface-raised'
           : 'border-border hover:border-border-strong hover:bg-surface-raised',
       )}
     >
@@ -579,25 +508,5 @@ function CandidateItem({
       </div>
       {item.availability !== 'available' && <Badge tone="warning">{item.availability}</Badge>}
     </button>
-  );
-}
-
-function InfoRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: typeof UserIcon;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-content-faint" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-content-faint">{label}</p>
-        <div className="mt-0.5 text-content">{children}</div>
-      </div>
-    </div>
   );
 }

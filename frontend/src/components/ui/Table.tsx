@@ -9,21 +9,14 @@ export function Table({
   ...props
 }: HTMLAttributes<HTMLTableElement> & { bare?: boolean }) {
   return (
-    <div
-      className={cn(
-        'w-full overflow-x-auto bg-surface',
-        !bare && 'rounded-[var(--radius-card)] border border-border',
-      )}
-    >
+    <div className={cn('w-full overflow-x-auto', !bare && 'border-b border-border')}>
       <table className={cn('w-full border-collapse text-sm', className)} {...props} />
     </div>
   );
 }
 
 export function THead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return (
-    <thead className={cn('border-b border-border bg-surface-raised/50', className)} {...props} />
-  );
+  return <thead className={cn('border-b border-border-strong', className)} {...props} />;
 }
 
 export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
@@ -34,7 +27,7 @@ export function Tr({ className, ...props }: HTMLAttributes<HTMLTableRowElement>)
   return (
     <tr
       className={cn(
-        'border-b border-border last:border-0 transition-colors hover:bg-surface-raised/40',
+        'border-b border-border last:border-0 transition-colors hover:bg-surface/60',
         className,
       )}
       {...props}
@@ -45,10 +38,7 @@ export function Tr({ className, ...props }: HTMLAttributes<HTMLTableRowElement>)
 export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn(
-        'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-content-faint',
-        className,
-      )}
+      className={cn('px-4 py-2.5 text-left text-[13px] font-medium text-content-faint', className)}
       {...props}
     />
   );
@@ -79,7 +69,7 @@ export function SortTh<K extends string>({
       <button
         onClick={() => view.toggle(k)}
         className={cn(
-          'inline-flex items-center gap-1 uppercase tracking-wide transition-colors hover:text-content',
+          'inline-flex items-center gap-1 transition-colors hover:text-content',
           dir && 'text-content',
         )}
       >

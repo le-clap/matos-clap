@@ -631,6 +631,89 @@
         }
       }
     },
+    "/api/catalogs/availability": {
+      "get": {
+        "tags": [
+          "catalogs"
+        ],
+        "summary": "Get Catalogs Availability",
+        "description": "Count free units per catalog over [start_date, end_date], in one call.\n\nOnly items with status ``AVAILABLE`` count as bookable units; catalogs\nwithout any are omitted.",
+        "operationId": "catalogs_get_catalogs_availability",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "End Date"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogAvailabilityCount"
+                  },
+                  "title": "Response Catalogs Get Catalogs Availability"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid date range"
+          }
+        }
+      }
+    },
     "/api/catalogs/{catalog_id}": {
       "get": {
         "tags": [
@@ -3865,6 +3948,30 @@
           "file"
         ],
         "title": "Body_import-export_import_items"
+      },
+      "CatalogAvailabilityCount": {
+        "properties": {
+          "catalog_id": {
+            "type": "integer",
+            "title": "Catalog Id"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalog_id",
+          "available",
+          "total"
+        ],
+        "title": "CatalogAvailabilityCount",
+        "description": "How many bookable units of a catalog are free over a date range."
       },
       "CatalogBrief": {
         "properties": {

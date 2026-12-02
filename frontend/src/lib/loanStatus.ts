@@ -4,3 +4,9 @@ import type { LoanPublic } from '@/client';
 export function isOverdue(loan: LoanPublic): boolean {
   return loan.status === 'active' && new Date(loan.end_date) < new Date();
 }
+
+export const LOAN_STATUS_LABELS: Record<string, string> = {
+  scheduled: 'Planifié',
+  active: 'En cours',
+  returned: 'Rendu',
+};

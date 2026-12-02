@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LoanStatusBadge } from '@/components/ui/StatusBadge';
 import { useLoans } from '@/hooks/useLoans';
-import { formatDateShort, formatMoney } from '@/lib/format';
+import { formatMoney, formatWeekday } from '@/lib/format';
 import { isOverdue } from '@/lib/loanStatus';
 
 const LIMIT = 10;
@@ -43,45 +42,45 @@ export function MyLoansPage() {
           description="Vous n'avez aucun prêt en cours ni passé pour le moment."
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col border-t border-border">
           {data.items.map((loan) => {
             const status = loan.status;
             const overdue = isOverdue(loan);
             return (
-              <Card key={loan.id}>
-                <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <LoanStatusBadge status={status} />
-                      {overdue && (
-                        <Badge tone="danger" dot>
-                          <TriangleAlert className="size-3" /> En retard
-                        </Badge>
-                      )}
-                      <span className="text-xs text-content-faint">Prêt #{loan.id}</span>
-                    </div>
-                    <p className="mt-2 text-sm text-content">
-                      Du <strong>{formatDateShort(loan.start_date)}</strong> au{' '}
-                      <strong>{formatDateShort(loan.end_date)}</strong>
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {loan.loaned_items.map((li) => (
-                        <Badge key={li.id} tone={li.actual_return_date ? 'neutral' : 'info'}>
-                          {li.item.name}
-                        </Badge>
-                      ))}
-                    </div>
+              <article
+                key={loan.id}
+                className="flex flex-col gap-3 border-b border-border py-5 sm:flex-row sm:items-start sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <LoanStatusBadge status={status} />
+                    {overdue && (
+                      <Badge tone="danger" dot>
+                        <TriangleAlert className="size-3" /> En retard
+                      </Badge>
+                    )}
+                    <span className="text-xs text-content-faint">Prêt #{loan.id}</span>
                   </div>
-                  {loan.total_deposit_cents > 0 && (
-                    <div className="text-right">
-                      <p className="text-xs text-content-faint">Caution</p>
-                      <p className="font-semibold tabular-nums">
-                        {formatMoney(loan.total_deposit_cents)}
-                      </p>
-                    </div>
-                  )}
-                </CardBody>
-              </Card>
+                  <p className="mt-1.5 font-display text-2xl font-semibold leading-tight">
+                    {formatWeekday(loan.start_date)} → {formatWeekday(loan.end_date)}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {loan.loaned_items.map((li) => (
+                      <Badge key={li.id} tone={li.actual_return_date ? 'neutral' : 'info'}>
+                        {li.item.name}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                {loan.total_deposit_cents > 0 && (
+                  <div className="text-right">
+                    <p className="text-xs text-content-faint">Caution</p>
+                    <p className="font-semibold tabular-nums">
+                      {formatMoney(loan.total_deposit_cents)}
+                    </p>
+                  </div>
+                )}
+              </article>
             );
           })}
           <Pagination page={page} limit={LIMIT} total={data.total} onPageChange={setPage} />

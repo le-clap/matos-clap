@@ -20,7 +20,7 @@ export function Tabs<T extends string>({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 rounded-xl border border-border bg-surface p-1',
+        '-mb-px flex items-stretch gap-6 overflow-x-auto border-b border-border',
         className,
       )}
     >
@@ -30,23 +30,17 @@ export function Tabs<T extends string>({
           <button
             key={item.value}
             onClick={() => onChange(item.value)}
+            aria-pressed={active}
             className={cn(
-              'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
+              '-mb-px inline-flex items-baseline gap-1.5 whitespace-nowrap border-b-2 pb-3 text-[15px] font-medium transition-colors',
               active
-                ? 'bg-surface-hover text-content shadow-sm'
-                : 'text-content-muted hover:text-content',
+                ? 'border-content text-content'
+                : 'border-transparent text-content-muted hover:text-content',
             )}
           >
             {item.label}
             {item.count !== undefined && (
-              <span
-                className={cn(
-                  'rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums',
-                  active ? 'bg-primary/15 text-brand-300' : 'bg-surface-hover text-content-faint',
-                )}
-              >
-                {item.count}
-              </span>
+              <span className="text-[13px] text-content-faint tabular-nums">{item.count}</span>
             )}
           </button>
         );
