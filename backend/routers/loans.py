@@ -513,7 +513,7 @@ def update_loan(
     session.commit()
 
     reloaded = session.exec(select(Loan).where(Loan.id == loan_id).options(*_loan_load_options())).first()
-    return reloaded  # ty: ignore[invalid-return-type]
+    return reloaded  # ty: ignore[invalid-explicit-return]
 
 
 @router.delete(

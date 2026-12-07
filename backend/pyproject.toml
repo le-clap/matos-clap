@@ -6,24 +6,24 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
-    "authlib>=1.9.9",
+    "authlib>=1.9.11",
     "fastapi-cli>=0.0.34",
-    "fastapi>=0.165.0",
-    "httpx2>=2.16.2",
+    "fastapi>=0.165.2",
+    "httpx2>=2.18.0",
     "itsdangerous>=2.2.0",
     "psycopg2-binary>=2.9.13",
-    "pydantic-settings>=2.16.3",
-    "pydantic[email]>=2.14.3",
+    "pydantic-settings>=2.16.4",
+    "pydantic[email]>=2.14.4",
     "python-multipart>=0.0.34",
     "sqlmodel>=0.0.50",
     "structlog>=26.1.0",
-    "uvicorn[standard]>=0.54.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [dependency-groups]
 dev = [
     "ruff>=0.17.4",
-    "ty>=0.0.100",
+    "ty>=1.2.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-sugar>=1.1.1",
