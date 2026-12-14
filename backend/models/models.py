@@ -6,7 +6,7 @@ from sqlalchemy import Enum, Text, case
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlmodel import Field, Relationship, SQLModel, col
 
-from models.enums import AccessLevel, Availability, Condition, LoanStatus, RequestStatus
+from models.enums import AccessLevel, Availability, Condition, ConventionStatus, LoanStatus, RequestStatus
 from models.timestamps import SoftDeleteTimestampSQLModel, TimestampSQLModel
 
 # --- User ---
@@ -198,6 +198,11 @@ class Loan(TimestampSQLModel, table=True):
     )
     request: Request | None = Relationship(back_populates="loan")
     loaned_items: list[LoanedItem] = Relationship(back_populates="loan", cascade_delete=True, passive_deletes=True)
+    convention: Optional[Convention] = Relationship(back_populates="loan", cascade_delete=True, passive_deletes=True)  # noqa: UP045
+
+    @property
+    def convention_status(self) -> ConventionStatus | None:
+        return self.convention.status if self.convention else None
 
     # status: hybrid property derived from the actual dates
     model_config = ConfigDict(ignored_types=(hybrid_property,))  # ty: ignore[invalid-assignment]
@@ -236,3 +241,35 @@ class LoanedItem(SQLModel, table=True):
 
     loan: Loan = Relationship(back_populates="loaned_items")
     item: Item = Relationship(back_populates="loaned_items")
+
+
+class Convention(TimestampSQLModel, table=True):
+    """Represents the loan agreement signed by the borrower and countersigned by a CLAP member."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    loan_id: int = Field(foreign_key="loan.id", unique=True, ondelete="CASCADE")
+    president_id: int = Field(foreign_key="matos_user.id", index=True, ondelete="RESTRICT")
+    vp_tech_id: int = Field(foreign_key="matos_user.id", index=True, ondelete="RESTRICT")
+    borrower_signed_at: AwareDatetime | None = None
+    clap_signer_id: int | None = Field(default=None, foreign_key="matos_user.id", index=True, ondelete="RESTRICT")
+    clap_signed_at: AwareDatetime | None = None
+
+    loan: Loan = Relationship(back_populates="convention")
+    president: User = Relationship(sa_relationship_kwargs={"foreign_keys": "Convention.president_id"})
+    vp_tech: User = Relationship(sa_relationship_kwargs={"foreign_keys": "Convention.vp_tech_id"})
+    clap_signer: User | None = Relationship(sa_relationship_kwargs={"foreign_keys": "Convention.clap_signer_id"})
+
+    @property
+    def status(self) -> ConventionStatus:
+        if self.borrower_signed_at and self.clap_signed_at:
+            return ConventionStatus.SIGNED
+        if self.borrower_signed_at:
+            return ConventionStatus.BORROWER_SIGNED
+        if self.clap_signed_at:
+            return ConventionStatus.CLAP_SIGNED
+        return ConventionStatus.PENDING
+
+    @property
+    def reason(self) -> str | None:
+        """Loan purpose, only known when the loan comes from a request."""
+        return self.loan.request.reason if self.loan.request else None

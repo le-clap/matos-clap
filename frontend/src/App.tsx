@@ -14,6 +14,7 @@ import { CatalogDetailPage } from '@/pages/CatalogDetail';
 import { RequestBuilderPage } from '@/pages/RequestBuilder';
 import { MyRequestsPage } from '@/pages/MyRequests';
 import { MyLoansPage } from '@/pages/MyLoans';
+import { ConventionPage } from '@/pages/Convention';
 
 import { DashboardPage } from '@/pages/admin/Dashboard';
 import { AdminRequestsPage } from '@/pages/admin/Requests';
@@ -51,6 +52,7 @@ export function App() {
           <Route path="/request" element={<RequestBuilderPage />} />
           <Route path="/my/requests" element={<MyRequestsPage />} />
           <Route path="/my/loans" element={<MyLoansPage />} />
+          <Route path="/my/loans/:id/convention" element={<ConventionPage />} />
         </Route>
 
         {/* Backoffice */}
@@ -71,6 +73,7 @@ export function App() {
           <Route path="loans" element={<AdminLoansPage />} />
           <Route path="loans/new" element={<AdminNewLoanPage />} />
           <Route path="loans/:id" element={<AdminLoanDetailPage />} />
+          <Route path="loans/:id/convention" element={<ConventionPage />} />
           <Route
             path="inventory"
             element={

@@ -41,3 +41,12 @@ class RequestStatus(StrEnum):
     PENDING = "pending"
     REFUSED = "refused"
     APPROVED = "approved"
+
+
+class ConventionStatus(StrEnum):
+    """Represents the signature state of a loan convention."""
+
+    PENDING = "pending"
+    BORROWER_SIGNED = "borrower_signed"
+    CLAP_SIGNED = "clap_signed"
+    SIGNED = "signed"

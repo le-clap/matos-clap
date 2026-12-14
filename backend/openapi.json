@@ -3471,6 +3471,497 @@
         }
       }
     },
+    "/api/loans/{loan_id}/convention/defaults": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Get Convention Defaults",
+        "description": "Contacts of the most recent convention, to prefill this loan's one.",
+        "operationId": "loans_get_convention_defaults",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConventionDefaults"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Loan not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/loans/{loan_id}/convention": {
+      "get": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Get Convention",
+        "operationId": "loans_get_convention",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConventionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Loan or convention not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Create Convention",
+        "operationId": "loans_create_convention",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConventionPost"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConventionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Loan or user not found"
+          },
+          "409": {
+            "description": "Convention already exists"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Update Convention",
+        "operationId": "loans_update_convention",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConventionPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConventionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Loan, convention or user not found"
+          },
+          "409": {
+            "description": "Already signed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Delete Convention",
+        "operationId": "loans_delete_convention",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Loan or convention not found"
+          },
+          "409": {
+            "description": "Already signed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/loans/{loan_id}/convention/sign": {
+      "post": {
+        "tags": [
+          "loans"
+        ],
+        "summary": "Sign Convention",
+        "operationId": "loans_sign_convention",
+        "parameters": [
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConventionPublic"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the borrower can sign"
+          },
+          "404": {
+            "description": "Loan or convention not found"
+          },
+          "409": {
+            "description": "Already signed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/io/catalogs/export": {
       "get": {
         "tags": [
@@ -4231,6 +4722,150 @@
         "title": "Condition",
         "description": "Represents the condition of an item in the inventory."
       },
+      "ConventionDefaults": {
+        "properties": {
+          "president": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vp_tech": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ConventionDefaults"
+      },
+      "ConventionPatch": {
+        "properties": {
+          "president_id": {
+            "type": "integer",
+            "title": "President Id"
+          },
+          "vp_tech_id": {
+            "type": "integer",
+            "title": "Vp Tech Id"
+          }
+        },
+        "type": "object",
+        "title": "ConventionPatch"
+      },
+      "ConventionPost": {
+        "properties": {
+          "president_id": {
+            "type": "integer",
+            "title": "President Id"
+          },
+          "vp_tech_id": {
+            "type": "integer",
+            "title": "Vp Tech Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "president_id",
+          "vp_tech_id"
+        ],
+        "title": "ConventionPost"
+      },
+      "ConventionPublic": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConventionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "president": {
+            "$ref": "#/components/schemas/UserBrief"
+          },
+          "vp_tech": {
+            "$ref": "#/components/schemas/UserBrief"
+          },
+          "borrower_signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Borrower Signed At"
+          },
+          "clap_signer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clap_signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clap Signed At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "loan": {
+            "$ref": "#/components/schemas/LoanPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "created_at",
+          "president",
+          "vp_tech",
+          "loan"
+        ],
+        "title": "ConventionPublic"
+      },
+      "ConventionStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "borrower_signed",
+          "clap_signed",
+          "signed"
+        ],
+        "title": "ConventionStatus",
+        "description": "Represents the signature state of a loan convention."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4295,12 +4930,16 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "name"
+          "name",
+          "condition"
         ],
         "title": "ItemBrief"
       },
@@ -4816,6 +5455,16 @@
             },
             "type": "array",
             "title": "Loaned Items"
+          },
+          "convention_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConventionStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

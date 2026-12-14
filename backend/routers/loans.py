@@ -7,7 +7,6 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import AwareDatetime
 from sqlalchemy import func
-from sqlalchemy.orm import joinedload, selectinload
 from sqlmodel import Session, asc, col, select
 
 from db.database import get_session
@@ -27,6 +26,7 @@ from schemas.loans import (
 from schemas.timeline import LoanTimelineEntry, LoanTimelineResponse
 from schemas.utils import PaginatedResponse, PaginationParams
 from services.inventory import find_busy_item_ids
+from services.loans import clap_sign_convention, get_loan_or_404, loan_load_options
 
 logger = structlog.get_logger(__name__)
 
@@ -37,21 +37,6 @@ router = APIRouter(prefix="/loans", tags=["loans"])
 SessionDep = Annotated[Session, Depends(get_session)]
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 ClapDep = Annotated[User, Depends(require_role(AccessLevel.CLAP))]
-
-
-def _loan_load_options():
-    return [
-        joinedload(Loan.borrower),  # ty: ignore[invalid-argument-type]
-        joinedload(Loan.assignee),  # ty: ignore[invalid-argument-type]
-        selectinload(Loan.loaned_items).joinedload(LoanedItem.item),  # ty: ignore[invalid-argument-type]
-    ]
-
-
-def _get_loan_or_404(session: Session, loan_id: int) -> Loan:
-    loan = session.exec(select(Loan).where(Loan.id == loan_id).options(*_loan_load_options())).first()
-    if not loan:
-        raise HTTPException(status_code=404, detail=f"Loan with ID {loan_id} not found")
-    return loan
 
 
 @router.get("/", response_model=PaginatedResponse[LoanPublic])
@@ -81,7 +66,7 @@ def get_loans(
     total = session.exec(select(func.count()).select_from(base_statement.subquery())).one()
 
     statement = (
-        base_statement.options(*_loan_load_options())
+        base_statement.options(*loan_load_options())
         .order_by(asc(Loan.start_date), asc(Loan.id))
         .offset(pagination.offset())
         .limit(pagination.limit)
@@ -124,7 +109,7 @@ def get_loans_timeline(
 
     statement = (
         select(Loan)
-        .options(*_loan_load_options())
+        .options(*loan_load_options())
         .where(
             effective_start < end_date,
             effective_end > start_date,
@@ -165,7 +150,7 @@ def get_loan_by_id(
     current_user: CurrentUserDep,
     loan_id: Annotated[int, Path(ge=1)],
 ) -> Loan:
-    loan = _get_loan_or_404(session, loan_id)
+    loan = get_loan_or_404(session, loan_id)
     if not has_role(current_user, AccessLevel.CLAP) and loan.borrower_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
     return loan
@@ -263,7 +248,7 @@ def create_loan(
 
     session.commit()
 
-    created_loan = session.exec(select(Loan).where(Loan.id == db_loan.id).options(*_loan_load_options())).first()
+    created_loan = session.exec(select(Loan).where(Loan.id == db_loan.id).options(*loan_load_options())).first()
     if not created_loan:
         raise HTTPException(status_code=500, detail="Loan was created but could not be reloaded")
 
@@ -286,7 +271,7 @@ def partial_return_loan_items(
     loan_id: Annotated[int, Path(ge=1)],
     partial_return_data: LoanPartialReturnPost,
 ) -> Loan:
-    db_loan = _get_loan_or_404(session, loan_id)
+    db_loan = get_loan_or_404(session, loan_id)
     if db_loan.actual_start_date is None:
         raise HTTPException(status_code=409, detail=f"Loan with ID {loan_id} has not been started yet")
     if db_loan.actual_return_date is not None:
@@ -353,7 +338,7 @@ def return_loan(
     loan_id: Annotated[int, Path(ge=1)],
     return_data: LoanReturnPost,
 ) -> Loan:
-    db_loan = _get_loan_or_404(session, loan_id)
+    db_loan = get_loan_or_404(session, loan_id)
     if db_loan.actual_start_date is None:
         raise HTTPException(status_code=409, detail=f"Loan with ID {loan_id} has not been started yet")
     if db_loan.actual_return_date is not None:
@@ -425,7 +410,7 @@ def update_return_condition(
     payload: LoanItemConditionPatch,
 ) -> Loan:
     """Correct the recorded return condition of an already-returned item."""
-    db_loan = _get_loan_or_404(session, loan_id)
+    db_loan = get_loan_or_404(session, loan_id)
     loaned_item = next((li for li in db_loan.loaned_items if li.item_id == item_id), None)
     if loaned_item is None:
         raise HTTPException(status_code=422, detail=f"Item {item_id} is not present in this loan")
@@ -447,11 +432,11 @@ def update_return_condition(
 )
 def update_loan(
     session: SessionDep,
-    _user: ClapDep,
+    current_user: ClapDep,
     loan_id: Annotated[int, Path(ge=1)],
     loan_patch: LoanPatch,
 ) -> Loan:
-    db_loan = _get_loan_or_404(session, loan_id)
+    db_loan = get_loan_or_404(session, loan_id)
 
     update_data = loan_patch.model_dump(exclude_unset=True)
     new_item_ids = update_data.pop("item_ids", None)
@@ -509,10 +494,15 @@ def update_loan(
             for item_id in unique_item_ids
         ]
 
+    # Starting the loan countersigns its convention on behalf of the CLAP.
+    starting = db_loan.actual_start_date is None and update_data.get("actual_start_date") is not None
+    if starting and db_loan.convention is not None:
+        clap_sign_convention(db_loan.convention, current_user)
+
     db_loan.sqlmodel_update(update_data)
     session.commit()
 
-    reloaded = session.exec(select(Loan).where(Loan.id == loan_id).options(*_loan_load_options())).first()
+    reloaded = session.exec(select(Loan).where(Loan.id == loan_id).options(*loan_load_options())).first()
     return reloaded  # ty: ignore[invalid-explicit-return]
 
 

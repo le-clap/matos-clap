@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from core.config import settings
 from core.logging import configure_logging
-from routers import auth, catalogs, categories, data_io, items, loans, requests, users
+from routers import auth, catalogs, categories, conventions, data_io, items, loans, requests, users
 
 configure_logging()
 
@@ -93,6 +93,7 @@ api_router.include_router(items.router)
 api_router.include_router(users.router)
 api_router.include_router(requests.router)
 api_router.include_router(loans.router)
+api_router.include_router(conventions.router)
 api_router.include_router(data_io.router)
 app.include_router(api_router)
 

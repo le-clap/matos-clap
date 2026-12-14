@@ -48,3 +48,35 @@ export function RequestStatusBadge({
   if (loanId != null) return <Badge tone="success">Acceptée</Badge>;
   return <Badge tone="warning">En attente</Badge>;
 }
+
+/** Loan convention signature state, from the borrower's or the CLAP's point of view. */
+export function ConventionStatusBadge({
+  status,
+  borrowerView = false,
+}: {
+  status: string | null | undefined;
+  borrowerView?: boolean;
+}) {
+  if (!status) return null;
+  const map: Record<string, { label: string; tone: Parameters<typeof Badge>[0]['tone'] }> = {
+    pending: {
+      label: borrowerView ? 'Convention à signer' : 'Convention non signée',
+      tone: 'warning',
+    },
+    borrower_signed: {
+      label: borrowerView ? 'Signée, en attente du CLAP' : 'Signée par l’emprunteur',
+      tone: 'info',
+    },
+    clap_signed: {
+      label: borrowerView ? 'Convention à signer' : 'Signée par le CLAP',
+      tone: borrowerView ? 'warning' : 'info',
+    },
+    signed: { label: 'Convention signée', tone: 'success' },
+  };
+  const cfg = map[status] ?? { label: status, tone: 'neutral' as const };
+  return (
+    <Badge tone={cfg.tone} dot>
+      {cfg.label}
+    </Badge>
+  );
+}

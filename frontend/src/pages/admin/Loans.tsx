@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LoanStatusBadge } from '@/components/ui/StatusBadge';
+import { ConventionStatusBadge, LoanStatusBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
 import { Tabs } from '@/components/ui/Tabs';
 import { useLoans } from '@/hooks/useLoans';
@@ -89,6 +89,7 @@ export function AdminLoansPage() {
                 <Th>Articles</Th>
                 <Th>Caution</Th>
                 <Th>Statut</Th>
+                <Th>Convention</Th>
               </Tr>
             </THead>
             <TBody>
@@ -123,6 +124,9 @@ export function AdminLoansPage() {
                         </Badge>
                       )}
                     </div>
+                  </Td>
+                  <Td>
+                    <ConventionStatusBadge status={loan.convention_status} />
                   </Td>
                 </Tr>
               ))}

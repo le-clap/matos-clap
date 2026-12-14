@@ -15,6 +15,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { ConditionBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
+import { ConventionPanel } from '@/features/convention/ConventionPanel';
 import { ItemMultiSelect } from '@/features/loans/ItemMultiSelect';
 import { UserCombobox } from '@/features/loans/UserCombobox';
 import { useItems } from '@/hooks/useInventory';
@@ -177,6 +178,7 @@ export function AdminLoanDetailPage() {
         <aside className="lg:pt-10">
           <dl className="divide-y divide-border border-y border-border text-sm">
             <Info label="Responsable">{loan.assignee.name}</Info>
+            <ConventionPanel loanId={loan.id} hasConvention={!!loan.convention_status} />
             <Info label="Période prévue">
               {formatDateTime(loan.start_date)}
               <br />→ {formatDateTime(loan.end_date)}
@@ -300,8 +302,25 @@ export function AdminLoanDetailPage() {
         onConfirm={startLoan}
         loading={update.isPending}
         tone="primary"
-        title="Démarrer le prêt ?"
-        description="Le matériel sera marqué comme remis à l'emprunteur dès maintenant."
+        title={
+          loan.convention_status === 'pending' ? 'Démarrer sans signature ?' : 'Démarrer le prêt ?'
+        }
+        description={
+          <>
+            Le matériel sera marqué comme remis à l'emprunteur dès maintenant.
+            {loan.convention_status && (
+              <>
+                {' '}
+                La convention sera contresignée à votre nom.
+                {loan.convention_status === 'pending' && (
+                  <strong className="mt-2 block text-warning">
+                    L'emprunteur n'a pas encore signé la convention.
+                  </strong>
+                )}
+              </>
+            )}
+          </>
+        }
         confirmLabel="Démarrer"
       />
 

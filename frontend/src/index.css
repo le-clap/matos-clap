@@ -6,9 +6,18 @@
  *  kept for primary actions, errors and late items.
  * ------------------------------------------------------------------ */
 
+/* Caveat (OFL, see assets/fonts/Caveat-OFL.txt), subset to capitals, accents, "-", "'" and "." for signature initials. */
+@font-face {
+  font-family: 'Caveat Initials';
+  src: url('./assets/fonts/caveat-initials.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --font-signature: 'Caveat Initials', cursive;
 
   /* Slate neutrals, slightly warm */
   --color-ink-950: #141413;
@@ -236,4 +245,29 @@
     background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
     animation: shimmer 1.4s infinite;
   }
+}
+
+/* Printing a convention: only the document, as plain paper. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 0 auto;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 15mm;
+    /* Repeat the padding on every printed page, since the page itself has no margin. */
+    box-decoration-break: clone;
+  }
+}
+
+/* No page margin: browsers then have nowhere to print their header (title, date) and footer (URL). */
+@page {
+  margin: 0;
 }

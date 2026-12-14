@@ -4,7 +4,7 @@ L'application de gestion et de prêt de matériel audiovisuel du CLAP (Centrale 
 
 Elle permet aux adhérents de CLA de parcourir le catalogue et de soumettre des demandes de réservation. L'équipe du CLAP
 traite ensuite ces requêtes depuis un backoffice dédié : création de prêts, suivi des retours, inventaire en temps réel,
-planning et gestion des utilisateurs.
+génération des conventions de prêt, planning et gestion des utilisateurs.
 
 ## Architecture & Stack technique
 
@@ -19,7 +19,7 @@ planning et gestion des utilisateurs.
 ## Schéma Relationnel de la BDD
 
 Voici l'[ERD](https://mermaid.ai/open-source/syntax/entityRelationshipDiagram.html) de la base de données (utilisateurs,
-catalogue, gestion des articles et flux des prêts) :
+catalogue, gestion des articles, flux des prêts et conventions) :
 
 ```mermaid
 erDiagram
@@ -35,6 +35,9 @@ erDiagram
     Request ||--o| Loan: "génère"
     Loan ||--|{ LoanedItem: "comprend"
     Item ||--o{ LoanedItem: "est prêté dans"
+    Loan ||--o| Convention: "est encadré par"
+    User ||--o{ Convention: "contact"
+    User ||--o{ Convention: "contresigne"
 
     User {
         int id PK
@@ -134,6 +137,18 @@ erDiagram
         int item_id FK
         datetime actual_return_date
         string return_condition
+    }
+
+    Convention {
+        int id PK
+        int loan_id FK
+        int president_id FK
+        int vp_tech_id FK
+        datetime borrower_signed_at
+        int clap_signer_id FK
+        datetime clap_signed_at
+        datetime created_at
+        datetime updated_at
     }
 ```
 

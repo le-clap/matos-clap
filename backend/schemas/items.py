@@ -11,6 +11,7 @@ class ItemBrief(BaseModel):
 
     id: int
     name: str
+    condition: Condition
 
 
 class ItemPost(BaseModel):
