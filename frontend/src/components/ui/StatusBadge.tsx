@@ -1,18 +1,15 @@
+import { LOAN_STATUS_LABELS } from '@/lib/loanStatus';
 import { Badge } from './Badge';
 
 /** Loan lifecycle status. */
 export function LoanStatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; tone: Parameters<typeof Badge>[0]['tone'] }> = {
-    scheduled: { label: 'Planifié', tone: 'info' },
-    active: { label: 'En cours', tone: 'success' },
-    returned: { label: 'Rendu', tone: 'neutral' },
+    scheduled: { label: LOAN_STATUS_LABELS.scheduled, tone: 'info' },
+    active: { label: LOAN_STATUS_LABELS.active, tone: 'success' },
+    returned: { label: LOAN_STATUS_LABELS.returned, tone: 'neutral' },
   };
   const cfg = map[status] ?? { label: status, tone: 'neutral' as const };
-  return (
-    <Badge tone={cfg.tone} dot>
-      {cfg.label}
-    </Badge>
-  );
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
 }
 
 /** Item availability. */
@@ -47,21 +44,7 @@ export function RequestStatusBadge({
   refused?: boolean;
   loanId?: number | null;
 }) {
-  if (refused)
-    return (
-      <Badge tone="danger" dot>
-        Refusée
-      </Badge>
-    );
-  if (loanId != null)
-    return (
-      <Badge tone="success" dot>
-        Acceptée
-      </Badge>
-    );
-  return (
-    <Badge tone="warning" dot>
-      En attente
-    </Badge>
-  );
+  if (refused) return <Badge tone="danger">Refusée</Badge>;
+  if (loanId != null) return <Badge tone="success">Acceptée</Badge>;
+  return <Badge tone="warning">En attente</Badge>;
 }

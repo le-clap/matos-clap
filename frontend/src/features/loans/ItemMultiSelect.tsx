@@ -58,7 +58,7 @@ export function ItemMultiSelect({
                 className={cn(
                   'flex items-center gap-3 rounded-lg border p-2.5 text-left transition-colors',
                   selectedSet.has(item.id)
-                    ? 'border-primary/50 bg-danger-bg'
+                    ? 'border-content/50 bg-surface-raised'
                     : 'border-border hover:border-border-strong hover:bg-surface-raised',
                 )}
               >
@@ -90,13 +90,13 @@ export function ItemMultiSelect({
           {selected.map((id) => (
             <span
               key={id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-danger-bg px-2.5 py-1 text-xs text-brand-200"
+              className="inline-flex items-center gap-1.5 rounded-md bg-surface-raised px-2.5 py-1 text-xs text-content"
             >
               {itemById.get(id)?.name ?? `#${id}`}
               <button
                 type="button"
                 onClick={() => toggle(id)}
-                className="text-brand-300/70 hover:text-brand-200"
+                className="text-content-faint hover:text-content"
                 aria-label="Retirer"
               >
                 <X className="size-3" />

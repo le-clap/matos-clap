@@ -1,41 +1,51 @@
-import { format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import dayjs, { type Dayjs } from 'dayjs';
+import 'dayjs/locale/fr';
+import relativeTime from 'dayjs/plugin/relativeTime';
 
-function toDate(value: string | Date | null | undefined): Date | null {
+dayjs.extend(relativeTime);
+dayjs.locale('fr');
+
+function toDate(value: string | Date | null | undefined): Dayjs | null {
   if (!value) return null;
-  const date = typeof value === 'string' ? parseISO(value) : value;
-  return isValid(date) ? date : null;
+  const date = dayjs(value);
+  return date.isValid() ? date : null;
 }
 
 /** "12 mars 2025" */
 export function formatDate(value: string | Date | null | undefined): string {
   const date = toDate(value);
-  return date ? format(date, 'd MMM yyyy', { locale: fr }) : '—';
+  return date ? date.format('D MMM YYYY') : '—';
 }
 
 /** "12 mars 2025, 14:30" */
 export function formatDateTime(value: string | Date | null | undefined): string {
   const date = toDate(value);
-  return date ? format(date, 'd MMM yyyy, HH:mm', { locale: fr }) : '—';
+  return date ? date.format('D MMM YYYY, HH:mm') : '—';
 }
 
 /** "12/03/2025" */
 export function formatDateShort(value: string | Date | null | undefined): string {
   const date = toDate(value);
-  return date ? format(date, 'dd/MM/yyyy', { locale: fr }) : '—';
+  return date ? date.format('DD/MM/YYYY') : '—';
+}
+
+/** "ven. 28 nov." */
+export function formatWeekday(value: string | Date | null | undefined): string {
+  const date = toDate(value);
+  return date ? date.format('ddd D MMM') : '—';
 }
 
 /** "12/03" — compact axis label. */
 export function formatDayMonth(value: string | Date | null | undefined): string {
   const date = toDate(value);
-  return date ? format(date, 'dd/MM', { locale: fr }) : '—';
+  return date ? date.format('DD/MM') : '—';
 }
 
 /** "il y a 3 jours" / "dans 2 jours" */
 export function formatRelative(value: string | Date | null | undefined): string {
   const date = toDate(value);
   if (!date) return '—';
-  return formatDistanceToNowStrict(date, { addSuffix: true, locale: fr });
+  return date.fromNow();
 }
 
 /** Cents → "12,50 €" */
@@ -52,7 +62,7 @@ export function daysBetween(start: string | Date, end: string | Date): number {
   const a = toDate(start);
   const b = toDate(end);
   if (!a || !b) return 0;
-  return Math.max(1, Math.ceil((b.getTime() - a.getTime()) / 86_400_000));
+  return Math.max(1, Math.ceil(b.diff(a, 'day', true)));
 }
 
 /** Initials for an avatar, e.g. "Jean Dupont" → "JD". */

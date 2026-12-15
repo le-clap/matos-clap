@@ -1,9 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Dayjs } from 'dayjs';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CatalogsService,
   CategoriesService,
   ItemsService,
   type Availability,
+  type CatalogAvailabilityCount,
   type CatalogPatch,
   type CatalogPost,
   type CategoryPatch,
@@ -73,6 +75,32 @@ export function useCatalog(id: number) {
     queryKey: qk.catalog(id),
     queryFn: () => unwrap(CatalogsService.catalogsGetCatalogById({ path: { catalog_id: id } })),
     enabled: Number.isFinite(id),
+  });
+}
+
+/** Free / total bookable units per catalog over a window, keyed by catalog id. */
+// Keep `select` and `placeholderData` stable: inline ones re-run select on the
+// placeholder every render, returning a new Map and looping the observer.
+const byCatalogId = (rows: CatalogAvailabilityCount[]) =>
+  new Map(rows.map((r) => [r.catalog_id, r]));
+
+export function useCatalogsAvailability(
+  range: { start: Dayjs; end: Dayjs } | null,
+  enabled = true,
+) {
+  const startIso = range?.start.toISOString() ?? '';
+  const endIso = range?.end.toISOString() ?? '';
+  return useQuery({
+    queryKey: qk.catalogsAvailability(startIso, endIso),
+    queryFn: () =>
+      unwrap(
+        CatalogsService.catalogsGetCatalogsAvailability({
+          query: { start_date: startIso, end_date: endIso },
+        }),
+      ),
+    select: byCatalogId,
+    enabled: enabled && !!range,
+    placeholderData: keepPreviousData,
   });
 }
 

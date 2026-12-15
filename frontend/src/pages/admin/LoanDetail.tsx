@@ -1,27 +1,18 @@
-import {
-  CalendarRange,
-  Pencil,
-  PlayCircle,
-  Trash2,
-  Undo2,
-  User as UserIcon,
-  UserCheck,
-} from 'lucide-react';
+import { Pencil, PlayCircle, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Condition, ItemPublic, LoanedItemPublic, LoanPublic, UserBrief } from '@/client';
 import { PageHeader } from '@/components/PageHeader';
-import { Avatar } from '@/components/ui/Avatar';
+import { Slate } from '@/components/Slate';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DateRangeField } from '@/components/ui/DateRangeField';
 import { Field } from '@/components/ui/Field';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { ConditionBadge, LoanStatusBadge } from '@/components/ui/StatusBadge';
+import { ConditionBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
 import { ItemMultiSelect } from '@/features/loans/ItemMultiSelect';
@@ -29,8 +20,8 @@ import { UserCombobox } from '@/features/loans/UserCombobox';
 import { useItems } from '@/hooks/useInventory';
 import { useLoan, useLoanMutations } from '@/hooks/useLoans';
 import { ApiError } from '@/lib/api';
-import { formatDateTime, formatMoney } from '@/lib/format';
-import { isOverdue } from '@/lib/loanStatus';
+import { formatDateTime, formatMoney, formatWeekday } from '@/lib/format';
+import { LOAN_STATUS_LABELS, isOverdue } from '@/lib/loanStatus';
 import dayjs, { Dayjs } from 'dayjs';
 
 const CONDITIONS: { value: Condition; label: string }[] = [
@@ -114,22 +105,33 @@ export function AdminLoanDetailPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <Card>
-          <CardHeader
-            title="Matériel prêté"
-            action={
-              <div className="flex items-center gap-1.5">
-                <LoanStatusBadge status={status} />
-                {overdue && (
-                  <Badge tone="danger" dot>
-                    En retard
-                  </Badge>
-                )}
-              </div>
-            }
-          />
-          <Table bare>
+      <Slate
+        className="mb-6"
+        fields={[
+          { label: 'Emprunteur', value: loan.borrower.name },
+          { label: 'Sortie', value: formatWeekday(loan.actual_start_date ?? loan.start_date) },
+          {
+            label: loan.actual_return_date ? 'Rendu le' : 'Retour prévu',
+            value: formatWeekday(loan.actual_return_date ?? loan.end_date),
+            alert: overdue,
+          },
+          {
+            label: 'Statut',
+            value: overdue ? 'En retard' : LOAN_STATUS_LABELS[status],
+            alert: overdue,
+          },
+        ]}
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <section className="min-w-0">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-2xl font-semibold">Matériel prêté</h2>
+            <span className="text-sm text-content-muted tabular-nums">
+              {outItems.length} sur {loan.loaned_items.length} encore dehors
+            </span>
+          </div>
+          <Table>
             <THead>
               <Tr>
                 <Th>Article</Th>
@@ -170,75 +172,48 @@ export function AdminLoanDetailPage() {
               ))}
             </TBody>
           </Table>
-        </Card>
+        </section>
 
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader title="Détails" />
-            <CardBody className="flex flex-col gap-3 text-sm">
-              <Info icon={UserIcon} label="Emprunteur">
-                <span className="flex items-center gap-2">
-                  <Avatar name={loan.borrower.name} size="sm" /> {loan.borrower.name}
+        <aside className="lg:pt-10">
+          <dl className="divide-y divide-border border-y border-border text-sm">
+            <Info label="Responsable">{loan.assignee.name}</Info>
+            <Info label="Période prévue">
+              {formatDateTime(loan.start_date)}
+              <br />→ {formatDateTime(loan.end_date)}
+            </Info>
+            {loan.actual_start_date && (
+              <Info label="Début réel">{formatDateTime(loan.actual_start_date)}</Info>
+            )}
+            {loan.actual_return_date && (
+              <Info label="Retour réel">{formatDateTime(loan.actual_return_date)}</Info>
+            )}
+            {loan.request_id && (
+              <Info label="Demande liée">
+                <Link
+                  to={`/admin/requests/${loan.request_id}`}
+                  className="underline underline-offset-2 hover:text-content-muted"
+                >
+                  Demande #{loan.request_id}
+                </Link>
+              </Info>
+            )}
+            <Info label="Caution">
+              <span className="tabular-nums">{formatMoney(loan.total_deposit_cents)}</span>
+            </Info>
+            {loan.retained_deposit_cents != null && (
+              <Info label="Retenue">
+                <span className="tabular-nums text-brand-400">
+                  {formatMoney(loan.retained_deposit_cents)}
                 </span>
               </Info>
-              <Info icon={UserCheck} label="Responsable">
-                {loan.assignee.name}
+            )}
+            {loan.comments && (
+              <Info label="Commentaire">
+                <span className="text-content-muted">{loan.comments}</span>
               </Info>
-              <Info icon={CalendarRange} label="Période prévue">
-                {formatDateTime(loan.start_date)}
-                <br />→ {formatDateTime(loan.end_date)}
-              </Info>
-              {loan.actual_start_date && (
-                <Info icon={PlayCircle} label="Début réel">
-                  {formatDateTime(loan.actual_start_date)}
-                </Info>
-              )}
-              {loan.actual_return_date && (
-                <Info icon={Undo2} label="Retour réel">
-                  {formatDateTime(loan.actual_return_date)}
-                </Info>
-              )}
-              {loan.request_id && (
-                <Info icon={CalendarRange} label="Demande liée">
-                  <Link
-                    to={`/admin/requests/${loan.request_id}`}
-                    className="text-brand-300 hover:underline"
-                  >
-                    Demande #{loan.request_id}
-                  </Link>
-                </Info>
-              )}
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardBody className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-content-faint">Caution</p>
-                <p className="text-lg font-semibold tabular-nums">
-                  {formatMoney(loan.total_deposit_cents)}
-                </p>
-              </div>
-              {loan.retained_deposit_cents != null && (
-                <div className="text-right">
-                  <p className="text-xs text-content-faint">Retenue</p>
-                  <p className="text-lg font-semibold tabular-nums text-brand-300">
-                    {formatMoney(loan.retained_deposit_cents)}
-                  </p>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {loan.comments && (
-            <Card>
-              <CardBody>
-                <p className="text-xs text-content-faint">Commentaire</p>
-                <p className="mt-1 text-sm text-content-muted">{loan.comments}</p>
-              </CardBody>
-            </Card>
-          )}
-        </div>
+            )}
+          </dl>
+        </aside>
       </div>
 
       {modal === 'edit' && (
@@ -729,22 +704,11 @@ function ConditionModal({
   );
 }
 
-function Info({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: typeof UserIcon;
-  label: string;
-  children: React.ReactNode;
-}) {
+function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-content-faint" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-content-faint">{label}</p>
-        <div className="mt-0.5 text-content">{children}</div>
-      </div>
+    <div className="py-3">
+      <dt className="text-[13px] text-content-faint">{label}</dt>
+      <dd className="mt-0.5 text-content">{children}</dd>
     </div>
   );
 }

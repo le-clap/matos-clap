@@ -15,25 +15,20 @@ import { CatalogThumb } from '@/features/catalog/CatalogCard';
 import { useCart } from '@/features/cart/CartContext';
 import { useRequestMutations } from '@/hooks/useRequests';
 import { ApiError } from '@/lib/api';
-import { defaultBookingEnd, defaultBookingStart } from '@/lib/dateRange';
 import { daysBetween } from '@/lib/format';
 import { PHONE_HINT, isValidPhone } from '@/lib/validation';
-import { Dayjs } from 'dayjs';
 
 export function RequestBuilderPage() {
   const { user } = useAuth();
-  const { lines, setQuantity, remove, clear, count } = useCart();
+  const { lines, setQuantity, remove, clear, count, start, end, setStart, setEnd, range } =
+    useCart();
   const { create } = useRequestMutations();
   const toast = useToast();
   const navigate = useNavigate();
 
   const [phone, setPhone] = useState('');
   const [reason, setReason] = useState('');
-  const [start, setStart] = useState<Dayjs | null>(defaultBookingStart);
-  const [end, setEnd] = useState<Dayjs | null>(defaultBookingEnd);
   const [error, setError] = useState<string | null>(null);
-
-  const datesValid = !!start && !!end && start.isBefore(end);
 
   const submit = async () => {
     setError(null);
@@ -41,14 +36,14 @@ export function RequestBuilderPage() {
     if (lines.length === 0) return setError('Votre demande est vide.');
     if (!phone.trim()) return setError('Veuillez indiquer un numéro de téléphone.');
     if (!isValidPhone(phone)) return setError('Numéro de téléphone invalide (ex. 06 12 34 56 78).');
-    if (!datesValid) return setError('La date de fin doit être postérieure à la date de début.');
+    if (!range) return setError('La date de fin doit être postérieure à la date de début.');
 
     try {
       await create.mutateAsync({
         borrower_id: user.id,
         phone_number: phone.trim(),
-        start_date: start.toISOString(),
-        end_date: end.toISOString(),
+        start_date: range.start.toISOString(),
+        end_date: range.end.toISOString(),
         reason: reason.trim() || null,
         requested_catalogs: lines.map((l) => ({
           catalog_id: l.catalogId,
@@ -88,38 +83,36 @@ export function RequestBuilderPage() {
         description="Vérifiez le matériel et précisez la période souhaitée."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
         {/* Cart lines */}
-        <Card>
-          <div className="divide-y divide-border">
-            {lines.map((line) => (
-              <div key={line.catalogId} className="flex items-center gap-3 p-3.5">
-                <div className="size-14 shrink-0 overflow-hidden rounded-lg border border-border">
-                  <CatalogThumb imagePath={line.imagePath} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={`/catalog/${line.catalogId}`}
-                    className="truncate font-medium text-content hover:text-primary"
-                  >
-                    {line.name}
-                  </Link>
-                </div>
-                <QuantityStepper
-                  value={line.quantity}
-                  onChange={(q) => setQuantity(line.catalogId, q)}
-                />
-                <button
-                  onClick={() => remove(line.catalogId)}
-                  className="rounded-lg p-2 text-content-faint transition-colors hover:bg-danger-bg hover:text-brand-300"
-                  aria-label="Retirer"
-                >
-                  <Trash2 className="size-4" />
-                </button>
+        <div className="divide-y divide-border border-y border-border">
+          {lines.map((line) => (
+            <div key={line.catalogId} className="flex items-center gap-3 py-3">
+              <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-surface">
+                <CatalogThumb imagePath={line.imagePath} />
               </div>
-            ))}
-          </div>
-        </Card>
+              <div className="min-w-0 flex-1">
+                <Link
+                  to={`/catalog/${line.catalogId}`}
+                  className="truncate font-medium text-content hover:underline"
+                >
+                  {line.name}
+                </Link>
+              </div>
+              <QuantityStepper
+                value={line.quantity}
+                onChange={(q) => setQuantity(line.catalogId, q)}
+              />
+              <button
+                onClick={() => remove(line.catalogId)}
+                className="rounded-lg p-2 text-content-faint transition-colors hover:text-brand-400"
+                aria-label={`Retirer ${line.name}`}
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          ))}
+        </div>
 
         {/* Details + submit */}
         <Card>
@@ -132,9 +125,9 @@ export function RequestBuilderPage() {
               required
               stack
             />
-            {datesValid && (
+            {range && (
               <p className="-mt-1 text-xs text-content-faint">
-                Durée : {daysBetween(start.toDate(), end.toDate())} jour(s)
+                Durée : {daysBetween(range.start.toDate(), range.end.toDate())} jour(s)
               </p>
             )}
 

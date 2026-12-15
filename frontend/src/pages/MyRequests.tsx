@@ -6,7 +6,6 @@ import { useAuth } from '@/auth/AuthContext';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DateRangeField } from '@/components/ui/DateRangeField';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -19,7 +18,7 @@ import { RequestStatusBadge } from '@/components/ui/StatusBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useRequestMutations, useRequests } from '@/hooks/useRequests';
 import { ApiError } from '@/lib/api';
-import { formatDate, formatDateShort } from '@/lib/format';
+import { formatDate, formatWeekday } from '@/lib/format';
 import { PHONE_HINT, isValidPhone } from '@/lib/validation';
 import dayjs, { Dayjs } from 'dayjs';
 
@@ -68,65 +67,65 @@ export function MyRequestsPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col border-t border-border">
           {data.items.map((req) => {
             const pending = !req.processed && !req.refused;
             return (
-              <Card key={req.id}>
-                <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <RequestStatusBadge refused={req.refused} loanId={req.loan_id} />
-                      <span className="text-xs text-content-faint">
-                        Demande #{req.id} · {formatDate(req.created_at)}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-content">
-                      Du <strong>{formatDateShort(req.start_date)}</strong> au{' '}
-                      <strong>{formatDateShort(req.end_date)}</strong>
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {req.requested_catalogs.map((rc) => (
-                        <Badge key={rc.id} tone="neutral">
-                          {rc.quantity}× {rc.catalog.name}
-                        </Badge>
-                      ))}
-                    </div>
-                    {req.reason && <p className="mt-2 text-sm text-content-muted">{req.reason}</p>}
-                    {req.loan_id != null && (
-                      <Link
-                        to="/my/loans"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-300 hover:underline"
+              <article
+                key={req.id}
+                className="flex flex-col gap-3 border-b border-border py-5 sm:flex-row sm:items-start sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <RequestStatusBadge refused={req.refused} loanId={req.loan_id} />
+                    <span className="text-xs text-content-faint">
+                      Demande #{req.id} · {formatDate(req.created_at)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-display text-2xl font-semibold leading-tight">
+                    {formatWeekday(req.start_date)} → {formatWeekday(req.end_date)}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {req.requested_catalogs.map((rc) => (
+                      <Badge key={rc.id}>
+                        {rc.quantity}× {rc.catalog.name}
+                      </Badge>
+                    ))}
+                  </div>
+                  {req.reason && <p className="mt-2 text-sm text-content-muted">{req.reason}</p>}
+                  {req.loan_id != null && (
+                    <Link
+                      to="/my/loans"
+                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-2 hover:text-content-muted"
+                    >
+                      <ScrollText className="size-4" />
+                      Voir le prêt associé
+                    </Link>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-3">
+                  <div className="flex items-center gap-1.5 text-xs text-content-faint">
+                    <Phone className="size-3.5" />
+                    {req.phone_number}
+                  </div>
+                  {pending && (
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => setEditing(req)}>
+                        <Pencil className="size-4" /> Modifier
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => setToDelete(req)}
+                        aria-label="Supprimer"
+                        className="text-content-faint hover:text-brand-300"
                       >
-                        <ScrollText className="size-4" />
-                        Voir le prêt associé
-                      </Link>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-3">
-                    <div className="flex items-center gap-1.5 text-xs text-content-faint">
-                      <Phone className="size-3.5" />
-                      {req.phone_number}
+                        <Trash2 className="size-4" />
+                      </Button>
                     </div>
-                    {pending && (
-                      <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => setEditing(req)}>
-                          <Pencil className="size-4" /> Modifier
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setToDelete(req)}
-                          aria-label="Supprimer"
-                          className="text-content-faint hover:text-brand-300"
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </CardBody>
-              </Card>
+                  )}
+                </div>
+              </article>
             );
           })}
           <Pagination page={page} limit={LIMIT} total={data.total} onPageChange={setPage} />

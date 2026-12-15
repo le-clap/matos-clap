@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { UserBrief } from '@/client';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader, Section } from '@/components/ui/Card';
 import { DateRangeField } from '@/components/ui/DateRangeField';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -81,13 +81,10 @@ export function AdminNewLoanPage() {
         back={{ to: '/admin/loans', label: 'Prêts' }}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <Card>
-          <CardHeader title="Matériel" description="Recherchez et ajoutez les articles à prêter." />
-          <CardBody>
-            <ItemMultiSelect items={items ?? []} selected={itemIds} onChange={setItemIds} />
-          </CardBody>
-        </Card>
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <Section title="Matériel" description="Recherchez et ajoutez les articles à prêter.">
+          <ItemMultiSelect items={items ?? []} selected={itemIds} onChange={setItemIds} />
+        </Section>
 
         <Card>
           <CardHeader title="Détails du prêt" />

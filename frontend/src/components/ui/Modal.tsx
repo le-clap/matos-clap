@@ -78,7 +78,11 @@ export function Modal({
         {(title || !hideClose) && (
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
             <div className="min-w-0">
-              {title && <h2 className="text-lg font-semibold text-content">{title}</h2>}
+              {title && (
+                <h2 className="font-display text-2xl font-semibold leading-tight text-content">
+                  {title}
+                </h2>
+              )}
               {description && <p className="mt-0.5 text-sm text-content-muted">{description}</p>}
             </div>
             {!hideClose && (

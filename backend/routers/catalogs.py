@@ -15,7 +15,14 @@ from db.database import get_session
 from dependencies.auth import get_current_user, has_role, require_role
 from models.enums import AccessLevel, Availability
 from models.models import Catalog, CatalogImage, Category, Item, User
-from schemas.catalogs import CatalogImageOrder, CatalogImagePublic, CatalogPatch, CatalogPost, CatalogPublic
+from schemas.catalogs import (
+    CatalogAvailabilityCount,
+    CatalogImageOrder,
+    CatalogImagePublic,
+    CatalogPatch,
+    CatalogPost,
+    CatalogPublic,
+)
 from schemas.items import ItemAvailabilityResponse
 from services.deletion import has_live_children, purge_or_archive
 from services.inventory import find_busy_item_ids, item_load_options
@@ -65,6 +72,43 @@ def get_catalogs(session: SessionDep, user: CurrentUserDep) -> list[Catalog]:
             )
         )
     return list(session.exec(statement).all())
+
+
+@router.get(
+    "/availability",
+    response_model=list[CatalogAvailabilityCount],
+    responses={422: {"description": "Invalid date range"}},
+)
+def get_catalogs_availability(
+    session: SessionDep,
+    _user: CurrentUserDep,
+    start_date: Annotated[AwareDatetime, Query()],
+    end_date: Annotated[AwareDatetime, Query()],
+) -> list[CatalogAvailabilityCount]:
+    """Count free units per catalog over [start_date, end_date]."""
+    if start_date >= end_date:
+        raise HTTPException(status_code=422, detail="start_date must be before end_date")
+
+    rows = session.exec(
+        select(Item.id, Item.catalog_id)
+        .join(Catalog, col(Item.catalog_id) == Catalog.id)
+        .where(
+            col(Item.deleted_at).is_(None),
+            col(Catalog.deleted_at).is_(None),
+            col(Item.availability) == Availability.AVAILABLE,
+        )
+    ).all()
+    busy_ids = find_busy_item_ids(
+        session, [item_id for item_id, _ in rows if item_id is not None], start_date, end_date
+    )
+
+    counts: dict[int, CatalogAvailabilityCount] = {}
+    for item_id, catalog_id in rows:
+        c = counts.setdefault(catalog_id, CatalogAvailabilityCount(catalog_id=catalog_id, available=0, total=0))
+        c.total += 1
+        if item_id not in busy_ids:
+            c.available += 1
+    return list(counts.values())
 
 
 @router.get(

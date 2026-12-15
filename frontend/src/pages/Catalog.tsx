@@ -5,10 +5,12 @@ import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Tabs } from '@/components/ui/Tabs';
+import { BookingDatesButton } from '@/features/cart/BookingDates';
+import { useCart } from '@/features/cart/CartContext';
 import { CatalogCard } from '@/features/catalog/CatalogCard';
-import { useCatalogs, useCategories } from '@/hooks/useInventory';
+import { useCatalogs, useCatalogsAvailability, useCategories } from '@/hooks/useInventory';
 import { useTableView, type ViewConfig } from '@/lib/tableView';
-import { cn } from '@/lib/utils';
 
 const CATALOG_VIEW = {
   searchText: (c) => `${c.name} ${c.description ?? ''} ${c.category.name}`,
@@ -26,43 +28,45 @@ export function CatalogPage() {
     [catalogs, categoryId],
   );
   const { rows: filtered, search, setSearch } = useTableView(inCategory, CATALOG_VIEW);
+  const { range } = useCart();
+  const { data: availability } = useCatalogsAvailability(range);
 
   return (
     <div>
       <PageHeader
         title="Catalogue"
-        description="Parcourez le matériel disponible et ajoutez-le à votre demande de prêt."
+        description="Le nombre d'unités libres dépend des dates choisies en haut de la page."
+        action={<BookingDatesButton className="sm:hidden" />}
       />
 
-      <div className="mb-5 flex flex-col gap-3">
+      <div className="mb-6 flex flex-col-reverse gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
+        {categories && categories.length > 0 && (
+          <Tabs
+            className="border-b-0"
+            value={categoryId === null ? 'all' : String(categoryId)}
+            onChange={(v) => setCategoryId(v === 'all' ? null : Number(v))}
+            items={[
+              { value: 'all', label: 'Tout', count: catalogs?.length },
+              ...categories.map((cat) => ({
+                value: String(cat.id),
+                label: cat.name,
+                count: catalogs?.filter((c) => c.category.id === cat.id).length,
+              })),
+            ]}
+          />
+        )}
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Rechercher un appareil, une catégorie…"
-          className="max-w-md"
+          placeholder="Rechercher"
+          className="mb-3 w-full sm:ml-auto sm:max-w-64"
         />
-        {categories && categories.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <Chip active={categoryId === null} onClick={() => setCategoryId(null)}>
-              Tout
-            </Chip>
-            {categories.map((cat) => (
-              <Chip
-                key={cat.id}
-                active={categoryId === cat.id}
-                onClick={() => setCategoryId(cat.id)}
-              >
-                {cat.name}
-              </Chip>
-            ))}
-          </div>
-        )}
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[3/4] rounded-[var(--radius-card)]" />
+            <Skeleton key={i} className="aspect-4/3 rounded-lg" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -76,36 +80,16 @@ export function CatalogPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
           {filtered.map((catalog) => (
-            <CatalogCard key={catalog.id} catalog={catalog} />
+            <CatalogCard
+              key={catalog.id}
+              catalog={catalog}
+              availability={availability?.get(catalog.id)}
+            />
           ))}
         </div>
       )}
     </div>
-  );
-}
-
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors',
-        active
-          ? 'border-primary/40 bg-danger-bg text-brand-200'
-          : 'border-border text-content-muted hover:border-border-strong hover:text-content',
-      )}
-    >
-      {children}
-    </button>
   );
 }

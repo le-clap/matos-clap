@@ -109,12 +109,12 @@ export function AdminRequestsPage() {
                   <Td>
                     <div className="flex flex-wrap gap-1">
                       {req.requested_catalogs.slice(0, 3).map((rc) => (
-                        <Badge key={rc.id} tone="neutral">
+                        <Badge key={rc.id}>
                           {rc.quantity}× {rc.catalog.name}
                         </Badge>
                       ))}
                       {req.requested_catalogs.length > 3 && (
-                        <Badge tone="neutral">+{req.requested_catalogs.length - 3}</Badge>
+                        <Badge>+{req.requested_catalogs.length - 3}</Badge>
                       )}
                     </div>
                   </Td>

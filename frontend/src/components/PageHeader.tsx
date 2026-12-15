@@ -29,8 +29,10 @@ export function PageHeader({
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-content">{title}</h1>
-          {description && <p className="mt-1 text-sm text-content-muted">{description}</p>}
+          <h1 className="font-display text-4xl font-bold leading-none text-balance text-content">
+            {title}
+          </h1>
+          {description && <p className="mt-2 text-[15px] text-content-muted">{description}</p>}
         </div>
         {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
       </div>

@@ -1,17 +1,24 @@
 import { ArrowRight } from 'lucide-react';
+import { useId } from 'react';
+import dayjs, { type Dayjs } from 'dayjs';
 import { Field } from './Field';
+import { Input } from './Input';
 import { cn } from '@/lib/utils';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { Dayjs } from 'dayjs';
-import { ThemeProvider } from '@mui/material/styles';
-import { dateTheme } from '@/dateTheme';
-import 'dayjs/locale/fr';
+
+const FORMAT = 'YYYY-MM-DDTHH:mm';
+
+function toInput(value: Dayjs | null): string {
+  return value?.isValid() ? value.format(FORMAT) : '';
+}
+
+function fromInput(value: string): Dayjs | null {
+  const parsed = dayjs(value);
+  return value && parsed.isValid() ? parsed : null;
+}
 
 /**
- * Two `DateTimePicker`s for a [start, end] window. Values are `Dayjs` (or
- * `null` when unset); call `.toISOString()` before sending.
+ * Two native date-time inputs for a [start, end] window. Values are `Dayjs`
+ * (or `null` when unset); call `.toISOString()` before sending.
  *
  * Pass `stack` in narrow containers (e.g. a sidebar column) so the two inputs
  * stack vertically instead of overflowing.
@@ -37,35 +44,46 @@ export function DateRangeField({
   error?: string | null;
   stack?: boolean;
 }) {
+  const id = useId();
   return (
-    <ThemeProvider theme={dateTheme}>
-      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={'fr'}>
-        <div className="flex flex-col gap-2">
-          <div className={cn('flex flex-col gap-3', !stack && 'sm:flex-row sm:items-end')}>
-            <Field label={startLabel} required={required} className="min-w-0 flex-1">
-              <DateTimePicker
-                value={start}
-                timeSteps={{ minutes: 5 }}
-                onChange={(v) => onStartChange(v)}
-                className="min-w-0"
-              />
-            </Field>
-            {!stack && (
-              <ArrowRight className="hidden size-4 shrink-0 -translate-y-2.5 text-content-faint sm:block" />
-            )}
-            <Field label={endLabel} required={required} className="min-w-0 flex-1">
-              <DateTimePicker
-                value={end}
-                timeSteps={{ minutes: 5 }}
-                minDateTime={start ?? undefined}
-                onChange={(v) => onEndChange(v)}
-                className="min-w-0"
-              />
-            </Field>
-          </div>
-          {error && <p className="text-xs text-brand-300">{error}</p>}
-        </div>
-      </LocalizationProvider>
-    </ThemeProvider>
+    <div className="flex flex-col gap-2">
+      <div className={cn('flex flex-col gap-3', !stack && 'sm:flex-row sm:items-end')}>
+        <Field
+          label={startLabel}
+          required={required}
+          htmlFor={`${id}-start`}
+          className="min-w-0 flex-1"
+        >
+          <Input
+            id={`${id}-start`}
+            type="datetime-local"
+            step={300}
+            required={required}
+            value={toInput(start)}
+            onChange={(e) => onStartChange(fromInput(e.target.value))}
+          />
+        </Field>
+        {!stack && (
+          <ArrowRight className="hidden size-4 shrink-0 -translate-y-3 text-content-faint sm:block" />
+        )}
+        <Field
+          label={endLabel}
+          required={required}
+          htmlFor={`${id}-end`}
+          className="min-w-0 flex-1"
+        >
+          <Input
+            id={`${id}-end`}
+            type="datetime-local"
+            step={300}
+            required={required}
+            min={toInput(start) || undefined}
+            value={toInput(end)}
+            onChange={(e) => onEndChange(fromInput(e.target.value))}
+          />
+        </Field>
+      </div>
+      {error && <p className="text-xs text-brand-400">{error}</p>}
+    </div>
   );
 }
