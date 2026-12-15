@@ -20,7 +20,7 @@ import { PHONE_HINT, isValidPhone } from '@/lib/validation';
 
 export function RequestBuilderPage() {
   const { user } = useAuth();
-  const { lines, setQuantity, remove, clear, count, start, end, setStart, setEnd, datesValid } =
+  const { lines, setQuantity, remove, clear, count, start, end, setStart, setEnd, range } =
     useCart();
   const { create } = useRequestMutations();
   const toast = useToast();
@@ -36,15 +36,14 @@ export function RequestBuilderPage() {
     if (lines.length === 0) return setError('Votre demande est vide.');
     if (!phone.trim()) return setError('Veuillez indiquer un numéro de téléphone.');
     if (!isValidPhone(phone)) return setError('Numéro de téléphone invalide (ex. 06 12 34 56 78).');
-    if (!datesValid || !start || !end)
-      return setError('La date de fin doit être postérieure à la date de début.');
+    if (!range) return setError('La date de fin doit être postérieure à la date de début.');
 
     try {
       await create.mutateAsync({
         borrower_id: user.id,
         phone_number: phone.trim(),
-        start_date: start.toISOString(),
-        end_date: end.toISOString(),
+        start_date: range.start.toISOString(),
+        end_date: range.end.toISOString(),
         reason: reason.trim() || null,
         requested_catalogs: lines.map((l) => ({
           catalog_id: l.catalogId,
@@ -126,9 +125,9 @@ export function RequestBuilderPage() {
               required
               stack
             />
-            {datesValid && start && end && (
+            {range && (
               <p className="-mt-1 text-xs text-content-faint">
-                Durée : {daysBetween(start.toDate(), end.toDate())} jour(s)
+                Durée : {daysBetween(range.start.toDate(), range.end.toDate())} jour(s)
               </p>
             )}
 

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 /** Header pill showing the booking window; opens a dialog to change it. */
 export function BookingDatesButton({ className }: { className?: string }) {
-  const { start, end, setStart, setEnd, datesValid } = useCart();
+  const { start, end, setStart, setEnd, range } = useCart();
   const [open, setOpen] = useState(false);
 
   return (
@@ -24,12 +24,12 @@ export function BookingDatesButton({ className }: { className?: string }) {
         aria-label="Changer les dates de la demande"
       >
         <CalendarDays className="size-4 text-content-faint" />
-        {datesValid && start && end ? (
+        {range ? (
           <span>
             <span className="text-content-faint">Du </span>
-            <span className="font-semibold">{formatWeekday(start.toDate())}</span>
+            <span className="font-semibold">{formatWeekday(range.start.toDate())}</span>
             <span className="text-content-faint"> au </span>
-            <span className="font-semibold">{formatWeekday(end.toDate())}</span>
+            <span className="font-semibold">{formatWeekday(range.end.toDate())}</span>
           </span>
         ) : (
           <span className="font-semibold">Choisir les dates</span>
@@ -42,7 +42,7 @@ export function BookingDatesButton({ className }: { className?: string }) {
         description="Le catalogue affiche le matériel libre sur cette période."
         size="sm"
         footer={
-          <Button onClick={() => setOpen(false)} disabled={!datesValid}>
+          <Button onClick={() => setOpen(false)} disabled={!range}>
             Voir le matériel libre
           </Button>
         }
@@ -54,7 +54,7 @@ export function BookingDatesButton({ className }: { className?: string }) {
           onEndChange={setEnd}
           startLabel="Sortie"
           endLabel="Retour"
-          error={start && end && !datesValid ? 'Le retour doit être après la sortie.' : null}
+          error={start && end && !range ? 'Le retour doit être après la sortie.' : null}
           stack
         />
       </Modal>

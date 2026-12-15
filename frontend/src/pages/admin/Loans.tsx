@@ -118,7 +118,7 @@ export function AdminLoansPage() {
                     <div className="flex items-center gap-1.5">
                       <LoanStatusBadge status={loan.status} />
                       {isOverdue(loan) && (
-                        <Badge tone="danger" dot>
+                        <Badge tone="danger">
                           <TriangleAlert className="size-3" /> Retard
                         </Badge>
                       )}

@@ -5,12 +5,12 @@ import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Tabs } from '@/components/ui/Tabs';
 import { BookingDatesButton } from '@/features/cart/BookingDates';
 import { useCart } from '@/features/cart/CartContext';
 import { CatalogCard } from '@/features/catalog/CatalogCard';
 import { useCatalogs, useCatalogsAvailability, useCategories } from '@/hooks/useInventory';
 import { useTableView, type ViewConfig } from '@/lib/tableView';
-import { cn } from '@/lib/utils';
 
 const CATALOG_VIEW = {
   searchText: (c) => `${c.name} ${c.description ?? ''} ${c.category.name}`,
@@ -28,12 +28,8 @@ export function CatalogPage() {
     [catalogs, categoryId],
   );
   const { rows: filtered, search, setSearch } = useTableView(inCategory, CATALOG_VIEW);
-  const { start, end, datesValid } = useCart();
-  const { data: availability } = useCatalogsAvailability(
-    datesValid && start ? start.toISOString() : '',
-    datesValid && end ? end.toISOString() : '',
-    datesValid,
-  );
+  const { range } = useCart();
+  const { data: availability } = useCatalogsAvailability(range);
 
   return (
     <div>
@@ -44,34 +40,26 @@ export function CatalogPage() {
       />
 
       <div className="mb-6 flex flex-col-reverse gap-3 border-b border-border sm:flex-row sm:items-end sm:justify-between">
-        <div className="-mb-px flex gap-6 overflow-x-auto">
-          {categories && categories.length > 0 && (
-            <>
-              <Tab
-                active={categoryId === null}
-                count={catalogs?.length}
-                onClick={() => setCategoryId(null)}
-              >
-                Tout
-              </Tab>
-              {categories.map((cat) => (
-                <Tab
-                  key={cat.id}
-                  active={categoryId === cat.id}
-                  count={catalogs?.filter((c) => c.category.id === cat.id).length}
-                  onClick={() => setCategoryId(cat.id)}
-                >
-                  {cat.name}
-                </Tab>
-              ))}
-            </>
-          )}
-        </div>
+        {categories && categories.length > 0 && (
+          <Tabs
+            className="border-b-0"
+            value={categoryId === null ? 'all' : String(categoryId)}
+            onChange={(v) => setCategoryId(v === 'all' ? null : Number(v))}
+            items={[
+              { value: 'all', label: 'Tout', count: catalogs?.length },
+              ...categories.map((cat) => ({
+                value: String(cat.id),
+                label: cat.name,
+                count: catalogs?.filter((c) => c.category.id === cat.id).length,
+              })),
+            ]}
+          />
+        )}
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Rechercher"
-          className="mb-3 w-full sm:max-w-64"
+          className="mb-3 w-full sm:ml-auto sm:max-w-64"
         />
       </div>
 
@@ -103,35 +91,5 @@ export function CatalogPage() {
         </div>
       )}
     </div>
-  );
-}
-
-function Tab({
-  active,
-  count,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  count?: number;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'whitespace-nowrap border-b-2 pb-3 text-[15px] font-medium transition-colors',
-        active
-          ? 'border-content text-content'
-          : 'border-transparent text-content-muted hover:text-content',
-      )}
-    >
-      {children}
-      {count !== undefined && (
-        <span className="ml-1.5 text-[13px] text-content-faint tabular-nums">{count}</span>
-      )}
-    </button>
   );
 }

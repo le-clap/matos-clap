@@ -87,7 +87,7 @@ export function MyRequestsPage() {
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {req.requested_catalogs.map((rc) => (
-                      <Badge key={rc.id} tone="neutral">
+                      <Badge key={rc.id}>
                         {rc.quantity}× {rc.catalog.name}
                       </Badge>
                     ))}

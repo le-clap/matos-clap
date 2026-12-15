@@ -1,6 +1,5 @@
 import { PackageOpen, Trash2, X } from 'lucide-react';
-import { useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
@@ -11,39 +10,33 @@ import { formatWeekday } from '@/lib/format';
 
 /** Slide-over listing the request lines, so members can review without leaving the catalogue. */
 export function CartSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lines, setQuantity, remove, start, end, datesValid } = useCart();
-  const startIso = datesValid && start ? start.toISOString() : '';
-  const endIso = datesValid && end ? end.toISOString() : '';
-  const { data: availability } = useCatalogsAvailability(startIso, endIso, open && datesValid);
+  const { lines, setQuantity, remove, range } = useCart();
+  const { data: availability } = useCatalogsAvailability(range, open);
+  const ref = useRef<HTMLDialogElement>(null);
 
+  // Native modal dialog: focus trap, Escape and an inert page come for free.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    const dialog = ref.current;
+    if (open && !dialog?.open) dialog?.showModal();
+    if (!open && dialog?.open) dialog.close();
+  }, [open]);
 
-  if (!open) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-50">
-      <div
-        className="absolute inset-0 animate-overlay-in bg-ink-950/70"
-        onClick={onClose}
-        aria-hidden
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Ma demande"
-        className="absolute inset-y-0 right-0 flex w-full max-w-md animate-toast-in flex-col border-l border-border bg-bg"
-      >
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Ma demande"
+      onClose={onClose}
+      // A click on the dialog box itself (not its content) is a click on the backdrop.
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md animate-toast-in border-l border-border bg-bg text-content backdrop:animate-overlay-in backdrop:bg-ink-950/70"
+    >
+      <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-5 py-4">
           <div>
             <h2 className="font-display text-3xl font-bold leading-none">Ma demande</h2>
-            {datesValid && start && end && (
+            {range && (
               <p className="mt-1.5 text-sm text-content-muted">
-                Du {formatWeekday(start.toDate())} au {formatWeekday(end.toDate())}
+                Du {formatWeekday(range.start.toDate())} au {formatWeekday(range.end.toDate())}
               </p>
             )}
           </div>
@@ -120,8 +113,7 @@ export function CartSheet({ open, onClose }: { open: boolean; onClose: () => voi
             </div>
           </>
         )}
-      </aside>
-    </div>,
-    document.body,
+      </div>
+    </dialog>
   );
 }

@@ -17,7 +17,7 @@ const links = [
 export function AppLayout() {
   const { count } = useCart();
   const [cartOpen, setCartOpen] = useState(false);
-  // The request form already shows the cart; dates live in the form there.
+  // The request form already shows the cart and its dates.
   const onRequestPage = useLocation().pathname === '/request';
 
   return (
@@ -45,20 +45,24 @@ export function AppLayout() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            {!onRequestPage && <BookingDatesButton className="hidden sm:inline-flex" />}
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              className="relative inline-flex h-9 items-center gap-2 rounded-lg bg-content px-3.5 text-sm font-semibold text-bg transition-colors hover:bg-ink-100"
-            >
-              <ShoppingBag className="size-4" />
-              <span className="hidden sm:inline">Ma demande</span>
-              {count > 0 && (
-                <span className="flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white tabular-nums">
-                  {count}
-                </span>
-              )}
-            </button>
+            {!onRequestPage && (
+              <>
+                <BookingDatesButton className="hidden sm:inline-flex" />
+                <button
+                  type="button"
+                  onClick={() => setCartOpen(true)}
+                  className="relative inline-flex h-9 items-center gap-2 rounded-lg bg-content px-3.5 text-sm font-semibold text-bg transition-colors hover:bg-ink-100"
+                >
+                  <ShoppingBag className="size-4" />
+                  <span className="hidden sm:inline">Ma demande</span>
+                  {count > 0 && (
+                    <span className="flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white tabular-nums">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              </>
+            )}
             <UserMenu context="app" />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import type { Dayjs } from 'dayjs';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CatalogsService,
@@ -83,7 +84,12 @@ export function useCatalog(id: number) {
 const byCatalogId = (rows: CatalogAvailabilityCount[]) =>
   new Map(rows.map((r) => [r.catalog_id, r]));
 
-export function useCatalogsAvailability(startIso: string, endIso: string, enabled = true) {
+export function useCatalogsAvailability(
+  range: { start: Dayjs; end: Dayjs } | null,
+  enabled = true,
+) {
+  const startIso = range?.start.toISOString() ?? '';
+  const endIso = range?.end.toISOString() ?? '';
   return useQuery({
     queryKey: qk.catalogsAvailability(startIso, endIso),
     queryFn: () =>
@@ -93,7 +99,7 @@ export function useCatalogsAvailability(startIso: string, endIso: string, enable
         }),
       ),
     select: byCatalogId,
-    enabled: enabled && !!startIso && !!endIso,
+    enabled: enabled && !!range,
     placeholderData: keepPreviousData,
   });
 }

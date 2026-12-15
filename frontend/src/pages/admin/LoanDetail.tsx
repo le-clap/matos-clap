@@ -117,7 +117,7 @@ export function AdminLoanDetailPage() {
           },
           {
             label: 'Statut',
-            value: overdue ? 'En retard' : (LOAN_STATUS_LABELS[status] ?? status),
+            value: overdue ? 'En retard' : LOAN_STATUS_LABELS[status],
             alert: overdue,
           },
         ]}

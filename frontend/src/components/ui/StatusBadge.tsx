@@ -9,11 +9,7 @@ export function LoanStatusBadge({ status }: { status: string }) {
     returned: { label: LOAN_STATUS_LABELS.returned, tone: 'neutral' },
   };
   const cfg = map[status] ?? { label: status, tone: 'neutral' as const };
-  return (
-    <Badge tone={cfg.tone} dot>
-      {cfg.label}
-    </Badge>
-  );
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
 }
 
 /** Item availability. */
@@ -48,21 +44,7 @@ export function RequestStatusBadge({
   refused?: boolean;
   loanId?: number | null;
 }) {
-  if (refused)
-    return (
-      <Badge tone="danger" dot>
-        Refusée
-      </Badge>
-    );
-  if (loanId != null)
-    return (
-      <Badge tone="success" dot>
-        Acceptée
-      </Badge>
-    );
-  return (
-    <Badge tone="warning" dot>
-      En attente
-    </Badge>
-  );
+  if (refused) return <Badge tone="danger">Refusée</Badge>;
+  if (loanId != null) return <Badge tone="success">Acceptée</Badge>;
+  return <Badge tone="warning">En attente</Badge>;
 }

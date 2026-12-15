@@ -10,7 +10,8 @@ export interface SlateField {
 
 /**
  * The key facts of a loan or request, laid out like the chalk fields
- * under a clapperboard's sticks.
+ * under a clapperboard's sticks. The borders assume exactly 4 fields
+ * (2×2 on mobile, 1×4 on desktop).
  */
 export function Slate({ fields, className }: { fields: SlateField[]; className?: string }) {
   return (

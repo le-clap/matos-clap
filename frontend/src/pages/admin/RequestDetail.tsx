@@ -134,24 +134,21 @@ export function AdminRequestDetailPage() {
 /** Shown when the request has already been turned into a loan. */
 function ProcessedNotice({ request }: { request: RequestPublic }) {
   return (
-    <div>
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <CheckCircle2 className="size-8 text-success" strokeWidth={1.5} />
-        <div>
-          <h3 className="font-display text-2xl font-semibold">Demande traitée</h3>
-          <p className="mt-1 max-w-sm text-sm text-content-muted">
-            Cette demande a déjà été transformée en prêt. Il n'est plus possible d'en créer un
-            second.
-          </p>
-        </div>
-        <Link
-          to={`/admin/loans/${request.loan_id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-2 hover:text-content-muted"
-        >
-          <ScrollText className="size-4" />
-          Voir le prêt #{request.loan_id}
-        </Link>
+    <div className="flex flex-col items-center gap-4 py-12 text-center">
+      <CheckCircle2 className="size-8 text-success" strokeWidth={1.5} />
+      <div>
+        <h3 className="font-display text-2xl font-semibold">Demande traitée</h3>
+        <p className="mt-1 max-w-sm text-sm text-content-muted">
+          Cette demande a déjà été transformée en prêt. Il n'est plus possible d'en créer un second.
+        </p>
       </div>
+      <Link
+        to={`/admin/loans/${request.loan_id}`}
+        className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-2 hover:text-content-muted"
+      >
+        <ScrollText className="size-4" />
+        Voir le prêt #{request.loan_id}
+      </Link>
     </div>
   );
 }
@@ -159,21 +156,19 @@ function ProcessedNotice({ request }: { request: RequestPublic }) {
 /** Shown when the request has been refused. */
 function RefusedNotice({ onReopen, reopening }: { onReopen: () => void; reopening: boolean }) {
   return (
-    <div>
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <Ban className="size-8 text-brand-400" strokeWidth={1.5} />
-        <div>
-          <h3 className="font-display text-2xl font-semibold">Demande refusée</h3>
-          <p className="mt-1 max-w-sm text-sm text-content-muted">
-            Cette demande a été refusée. Vous pouvez la rouvrir pour la remettre en attente et
-            éventuellement créer un prêt.
-          </p>
-        </div>
-        <Button variant="secondary" loading={reopening} onClick={onReopen}>
-          <RotateCcw className="size-4" />
-          Rouvrir la demande
-        </Button>
+    <div className="flex flex-col items-center gap-4 py-12 text-center">
+      <Ban className="size-8 text-brand-400" strokeWidth={1.5} />
+      <div>
+        <h3 className="font-display text-2xl font-semibold">Demande refusée</h3>
+        <p className="mt-1 max-w-sm text-sm text-content-muted">
+          Cette demande a été refusée. Vous pouvez la rouvrir pour la remettre en attente et
+          éventuellement créer un prêt.
+        </p>
       </div>
+      <Button variant="secondary" loading={reopening} onClick={onReopen}>
+        <RotateCcw className="size-4" />
+        Rouvrir la demande
+      </Button>
     </div>
   );
 }

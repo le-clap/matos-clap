@@ -29,7 +29,8 @@ interface CartContextValue {
   end: Dayjs | null;
   setStart: (value: Dayjs | null) => void;
   setEnd: (value: Dayjs | null) => void;
-  datesValid: boolean;
+  /** The booking window, or null while it is incomplete or end <= start. */
+  range: { start: Dayjs; end: Dayjs } | null;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -117,7 +118,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       end,
       setStart,
       setEnd,
-      datesValid: !!start && !!end && start.isBefore(end),
+      range: start && end && start.isBefore(end) ? { start, end } : null,
     }),
     [lines, add, setQuantity, remove, clear, start, end],
   );

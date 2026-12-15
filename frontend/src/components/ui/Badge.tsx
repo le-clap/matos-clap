@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils';
 
 type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'info' | 'accent' | 'danger';
 
-// Status reads as a coloured dot and a word; only "danger" tints the text.
+// With a tone, a status: a coloured dot and a word (only "danger" tints the text).
+// Without, a plain grey chip (item names, counts).
 const dots: Record<Tone, string> = {
   neutral: 'bg-content-faint',
   brand: 'bg-primary',
@@ -16,17 +17,10 @@ const dots: Record<Tone, string> = {
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
-  dot?: boolean;
 }
 
-export function Badge({
-  className,
-  tone = 'neutral',
-  dot = false,
-  children,
-  ...props
-}: BadgeProps) {
-  if (tone === 'neutral' && !dot) {
+export function Badge({ className, tone, children, ...props }: BadgeProps) {
+  if (!tone) {
     return (
       <span
         className={cn(

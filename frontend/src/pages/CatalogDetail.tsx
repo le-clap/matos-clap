@@ -16,18 +16,16 @@ import { cn } from '@/lib/utils';
 export function CatalogDetailPage() {
   const { id } = useParams();
   const catalogId = Number(id);
-  const { add, start, end, setStart, setEnd, datesValid: rangeReady } = useCart();
+  const { add, start, end, setStart, setEnd, range } = useCart();
   const [quantity, setQuantity] = useState(1);
 
   const { data: catalog, isLoading } = useCatalog(catalogId);
 
-  const startIso = rangeReady && start ? start.toISOString() : '';
-  const endIso = rangeReady && end ? end.toISOString() : '';
   const { data: availability, isFetching } = useCatalogAvailability(
     catalogId,
-    startIso,
-    endIso,
-    rangeReady,
+    range?.start.toISOString() ?? '',
+    range?.end.toISOString() ?? '',
+    !!range,
   );
 
   const availableCount = availability?.available.length ?? 0;
@@ -71,7 +69,7 @@ export function CatalogDetailPage() {
               endLabel="Retour"
               stack
             />
-            {rangeReady && (
+            {range && (
               <p className="flex items-center gap-2 text-sm" aria-live="polite">
                 {isFetching ? (
                   <span className="text-content-muted">Vérification…</span>

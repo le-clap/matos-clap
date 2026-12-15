@@ -57,6 +57,7 @@ export function DateRangeField({
           <Input
             id={`${id}-start`}
             type="datetime-local"
+            step={300}
             required={required}
             value={toInput(start)}
             onChange={(e) => onStartChange(fromInput(e.target.value))}
@@ -74,6 +75,7 @@ export function DateRangeField({
           <Input
             id={`${id}-end`}
             type="datetime-local"
+            step={300}
             required={required}
             min={toInput(start) || undefined}
             value={toInput(end)}

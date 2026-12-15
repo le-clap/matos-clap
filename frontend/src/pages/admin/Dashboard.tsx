@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import 'dayjs/locale/fr';
 import type { LoanPublic } from '@/client';
 import { useAuth } from '@/auth/AuthContext';
 import { PageHeader } from '@/components/PageHeader';
@@ -21,6 +20,8 @@ export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const pending = useRequests({ processed: false, limit: 1 });
+  // ponytail: first 100 loans by start date per status; add a server-side
+  // "due today" filter if CLAP ever has more than that in flight.
   const scheduled = useLoans({ status: 'scheduled', limit: 100 });
   const active = useLoans({ status: 'active', limit: 100 });
 
@@ -52,7 +53,7 @@ export function DashboardPage() {
 
   const pendingCount = pending.data?.total ?? 0;
   const nextRequest = pending.data?.items[0];
-  const title = today.locale('fr').format('dddd D MMMM');
+  const title = today.format('dddd D MMMM');
 
   return (
     <div>

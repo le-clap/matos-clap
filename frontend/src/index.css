@@ -74,7 +74,6 @@
   --radius-2xl: 10px;
   --radius-card: 8px;
 
-  --shadow-card: none;
   --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
 }
 
@@ -127,6 +126,11 @@
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
+  }
+
+  /* No page scroll behind an open modal <dialog> */
+  body:has(dialog[open]:modal) {
+    overflow: hidden;
   }
 
   /* Native date/number controls follow the dark theme */

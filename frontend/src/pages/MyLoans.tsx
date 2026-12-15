@@ -55,7 +55,7 @@ export function MyLoansPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <LoanStatusBadge status={status} />
                     {overdue && (
-                      <Badge tone="danger" dot>
+                      <Badge tone="danger">
                         <TriangleAlert className="size-3" /> En retard
                       </Badge>
                     )}
@@ -66,7 +66,7 @@ export function MyLoansPage() {
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {loan.loaned_items.map((li) => (
-                      <Badge key={li.id} tone={li.actual_return_date ? 'neutral' : 'info'}>
+                      <Badge key={li.id} tone={li.actual_return_date ? undefined : 'info'}>
                         {li.item.name}
                       </Badge>
                     ))}

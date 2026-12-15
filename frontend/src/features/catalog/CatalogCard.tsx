@@ -28,7 +28,7 @@ export function CatalogCard({
   catalog: CatalogPublic;
   availability?: CatalogAvailabilityCount;
 }) {
-  const { add, has } = useCart();
+  const { add, remove, has } = useCart();
   const inCart = has(catalog.id);
 
   return (
@@ -42,15 +42,15 @@ export function CatalogCard({
         </Link>
         <button
           type="button"
+          // Toggle: the quantity is set from the cart or the detail page.
           onClick={() =>
-            add({
-              catalogId: catalog.id,
-              name: catalog.name,
-              imagePath: catalog.image_path,
-            })
+            inCart
+              ? remove(catalog.id)
+              : add({ catalogId: catalog.id, name: catalog.name, imagePath: catalog.image_path })
           }
-          aria-label={inCart ? `${catalog.name} : ajouter un de plus` : `Ajouter ${catalog.name}`}
-          title={inCart ? 'Dans ma demande, ajouter un de plus' : 'Ajouter à ma demande'}
+          aria-pressed={inCart}
+          aria-label={`${catalog.name} dans ma demande`}
+          title={inCart ? 'Retirer de ma demande' : 'Ajouter à ma demande'}
           className={cn(
             'absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-lg transition-colors active:scale-95',
             inCart
@@ -88,9 +88,9 @@ function FreeCount({ available, total }: CatalogAvailabilityCount) {
         available > 0 ? 'text-content-muted' : 'text-content-faint',
       )}
       title={label}
-      aria-label={label}
     >
       <span
+        aria-hidden
         className={cn(
           'size-[7px] rounded-full',
           available === 0
@@ -100,7 +100,10 @@ function FreeCount({ available, total }: CatalogAvailabilityCount) {
               : 'bg-success',
         )}
       />
-      {available} / {total}
+      <span aria-hidden>
+        {available} / {total}
+      </span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
