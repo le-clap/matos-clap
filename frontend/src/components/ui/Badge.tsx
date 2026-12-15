@@ -16,7 +16,6 @@ const dots: Record<Tone, string> = {
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
-  /** Kept for API compatibility: every non-neutral badge shows its dot. */
   dot?: boolean;
 }
 
@@ -27,7 +26,6 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  // A plain neutral badge is a tag (catalog name, "+2"), not a status.
   if (tone === 'neutral' && !dot) {
     return (
       <span

@@ -80,7 +80,8 @@ export function useCatalog(id: number) {
 /** Free / total bookable units per catalog over a window, keyed by catalog id. */
 // Keep `select` and `placeholderData` stable: inline ones re-run select on the
 // placeholder every render, returning a new Map and looping the observer.
-const byCatalogId = (rows: CatalogAvailabilityCount[]) => new Map(rows.map((r) => [r.catalog_id, r]));
+const byCatalogId = (rows: CatalogAvailabilityCount[]) =>
+  new Map(rows.map((r) => [r.catalog_id, r]));
 
 export function useCatalogsAvailability(startIso: string, endIso: string, enabled = true) {
   return useQuery({

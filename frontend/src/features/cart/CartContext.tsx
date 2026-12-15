@@ -1,11 +1,11 @@
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { defaultBookingEnd, defaultBookingStart } from '@/lib/dateRange';
@@ -25,12 +25,10 @@ interface CartContextValue {
   remove: (catalogId: number) => void;
   clear: () => void;
   has: (catalogId: number) => boolean;
-  /** Booking window shared by the catalogue, detail pages and the request form. */
   start: Dayjs | null;
   end: Dayjs | null;
   setStart: (value: Dayjs | null) => void;
   setEnd: (value: Dayjs | null) => void;
-  /** True when both dates are set and start < end. */
   datesValid: boolean;
 }
 
@@ -47,7 +45,6 @@ function load(): CartLine[] {
   }
 }
 
-/** Saved dates, unless the saved start is already past: then fresh defaults. */
 function loadDates(): { start: Dayjs; end: Dayjs } {
   try {
     const raw = localStorage.getItem(DATES_KEY);

@@ -85,11 +85,7 @@ def get_catalogs_availability(
     start_date: Annotated[AwareDatetime, Query()],
     end_date: Annotated[AwareDatetime, Query()],
 ) -> list[CatalogAvailabilityCount]:
-    """Count free units per catalog over [start_date, end_date], in one call.
-
-    Only items with status ``AVAILABLE`` count as bookable units; catalogs
-    without any are omitted.
-    """
+    """Count free units per catalog over [start_date, end_date]."""
     if start_date >= end_date:
         raise HTTPException(status_code=422, detail="start_date must be before end_date")
 

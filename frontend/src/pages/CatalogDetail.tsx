@@ -31,7 +31,6 @@ export function CatalogDetailPage() {
   );
 
   const availableCount = availability?.available.length ?? 0;
-  // Bookable units only (maintenance / private items never count), same as the catalogue cards.
   const totalCount =
     availableCount +
     (availability?.unavailable.filter((i) => i.availability === 'available').length ?? 0);

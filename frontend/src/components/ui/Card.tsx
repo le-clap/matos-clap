@@ -41,7 +41,6 @@ export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>
   return <div className={cn('p-5', className)} {...props} />;
 }
 
-/** A titled group of content sitting flat on the page. Cards are kept for forms. */
 export function Section({
   title,
   description,

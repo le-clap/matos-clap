@@ -26,7 +26,6 @@ export function CatalogCard({
   availability,
 }: {
   catalog: CatalogPublic;
-  /** Free units on the booking dates; undefined while loading or without dates. */
   availability?: CatalogAvailabilityCount;
 }) {
   const { add, has } = useCart();
@@ -77,7 +76,6 @@ export function CatalogCard({
   );
 }
 
-/** "2 / 3" with a dot: green when plenty, amber when one left, hollow when none. */
 function FreeCount({ available, total }: CatalogAvailabilityCount) {
   const label =
     available === 0

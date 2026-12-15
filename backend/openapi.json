@@ -637,7 +637,7 @@
           "catalogs"
         ],
         "summary": "Get Catalogs Availability",
-        "description": "Count free units per catalog over [start_date, end_date], in one call.\n\nOnly items with status ``AVAILABLE`` count as bookable units; catalogs\nwithout any are omitted.",
+        "description": "Count free units per catalog over [start_date, end_date].",
         "operationId": "catalogs_get_catalogs_availability",
         "parameters": [
           {
