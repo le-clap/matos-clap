@@ -15,6 +15,8 @@
     "generate": "npm run generate:openapi && npm run generate:client"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@tanstack/react-query": "^5.104.0",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",

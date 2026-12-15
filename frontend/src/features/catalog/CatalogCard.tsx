@@ -42,7 +42,6 @@ export function CatalogCard({
         </Link>
         <button
           type="button"
-          // Toggle: the quantity is set from the cart or the detail page.
           onClick={() =>
             inCart
               ? remove(catalog.id)

@@ -14,7 +14,6 @@ export function CartSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const { data: availability } = useCatalogsAvailability(range, open);
   const ref = useRef<HTMLDialogElement>(null);
 
-  // Native modal dialog: focus trap, Escape and an inert page come for free.
   useEffect(() => {
     const dialog = ref.current;
     if (open && !dialog?.open) dialog?.showModal();
@@ -26,7 +25,6 @@ export function CartSheet({ open, onClose }: { open: boolean; onClose: () => voi
       ref={ref}
       aria-label="Ma demande"
       onClose={onClose}
-      // A click on the dialog box itself (not its content) is a click on the backdrop.
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className="m-0 ml-auto h-dvh max-h-none w-full max-w-md animate-toast-in border-l border-border bg-bg text-content backdrop:animate-overlay-in backdrop:bg-ink-950/70"
     >

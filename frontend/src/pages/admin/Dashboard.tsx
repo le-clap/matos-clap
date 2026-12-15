@@ -20,8 +20,6 @@ export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const pending = useRequests({ processed: false, limit: 1 });
-  // ponytail: first 100 loans by start date per status; add a server-side
-  // "due today" filter if CLAP ever has more than that in flight.
   const scheduled = useLoans({ status: 'scheduled', limit: 100 });
   const active = useLoans({ status: 'active', limit: 100 });
 
