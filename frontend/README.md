@@ -28,7 +28,7 @@ backend avec `ENABLE_DEV_LOGIN=true` et en définissant `VITE_ENABLE_DEV_LOGIN=t
 ## Scripts
 
 | Script                    | Rôle                                                    |
-|---------------------------|---------------------------------------------------------|
+| ------------------------- | ------------------------------------------------------- |
 | `npm run dev`             | Serveur de développement Vite                           |
 | `npm run build`           | Vérification TypeScript + build de production (`dist/`) |
 | `npm run lint`            | ESLint                                                  |
