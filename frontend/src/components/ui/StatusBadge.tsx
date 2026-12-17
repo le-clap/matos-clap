@@ -74,9 +74,5 @@ export function ConventionStatusBadge({
     signed: { label: 'Convention signée', tone: 'success' },
   };
   const cfg = map[status] ?? { label: status, tone: 'neutral' as const };
-  return (
-    <Badge tone={cfg.tone} dot>
-      {cfg.label}
-    </Badge>
-  );
+  return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
 }

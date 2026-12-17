@@ -294,7 +294,7 @@ export function ConventionDocument({ convention }: { convention: ConventionPubli
         </thead>
         <tbody>
           <tr>
-            <th>Nom Prénom</th>
+            <th>Nom</th>
             <td>{loan.borrower.name}</td>
             <td>{convention.clap_signer?.name ?? '—'}</td>
           </tr>
