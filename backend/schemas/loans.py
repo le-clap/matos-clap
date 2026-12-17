@@ -1,6 +1,6 @@
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from models.enums import Condition, LoanStatus
+from models.enums import Condition, ConventionStatus, LoanStatus
 from schemas.items import ItemBrief
 from schemas.users import UserBrief
 from schemas.utils import NonNull
@@ -97,3 +97,4 @@ class LoanPublic(BaseModel):
     request_id: int | None = None
     comments: str | None = None
     loaned_items: list[LoanedItemPublic]
+    convention_status: ConventionStatus | None = None

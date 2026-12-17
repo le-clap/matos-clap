@@ -20,6 +20,8 @@ export const qk = {
   loans: (filters?: Record<string, unknown>) => ['loans', filters ?? {}] as const,
   loan: (id: number) => ['loans', 'detail', id] as const,
   loansTimeline: (start: string, end: string) => ['loans', 'timeline', start, end] as const,
+  convention: (loanId: number) => ['loans', 'convention', loanId] as const,
+  conventionDefaults: (loanId: number) => ['loans', 'convention', loanId, 'defaults'] as const,
 
   requests: (filters?: Record<string, unknown>) => ['requests', filters ?? {}] as const,
   request: (id: number) => ['requests', 'detail', id] as const,

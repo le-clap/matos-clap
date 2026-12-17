@@ -42,7 +42,7 @@ src/
   auth/            Contexte d'authentification (session via cookie httpOnly)
   client/          SDK généré (ne pas éditer à la main)
   components/      Chrome partagé + design system (components/ui)
-  features/        Logique métier (panier de demande, cartes catalogue)
+  features/        Logique métier (panier de demande, cartes catalogue, convention de prêt)
   hooks/           Hooks TanStack Query par ressource
   layouts/         Coque utilisateur (AppLayout) et backoffice (AdminLayout)
   lib/             Client API, helpers de format, rôles, query keys

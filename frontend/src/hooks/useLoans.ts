@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import {
   LoansService,
   type Condition,
+  type ConventionPatch,
+  type ConventionPost,
   type LoanPartialReturnPost,
   type LoanPatch,
   type LoanPost,
@@ -109,4 +111,49 @@ export function useLoanMutations() {
   });
 
   return { create, update, returnLoan, partialReturn, updateReturnCondition, remove };
+}
+
+export function useConvention(loanId: number, enabled = true) {
+  return useQuery({
+    queryKey: qk.convention(loanId),
+    queryFn: () => unwrap(LoansService.loansGetConvention({ path: { loan_id: loanId } })),
+    enabled: enabled && Number.isFinite(loanId),
+    retry: false,
+  });
+}
+
+export function useConventionDefaults(loanId: number, enabled = true) {
+  return useQuery({
+    queryKey: qk.conventionDefaults(loanId),
+    queryFn: () => unwrap(LoansService.loansGetConventionDefaults({ path: { loan_id: loanId } })),
+    enabled,
+  });
+}
+
+export function useConventionMutations(loanId: number) {
+  const qc = useQueryClient();
+  const path = { loan_id: loanId };
+  // Conventions live under the 'loans' key: the loan's badge follows its convention.
+  const invalidate = () => qc.invalidateQueries({ queryKey: ['loans'] });
+
+  const create = useMutation({
+    mutationFn: (body: ConventionPost) =>
+      unwrap(LoansService.loansCreateConvention({ path, body })),
+    onSuccess: invalidate,
+  });
+  const update = useMutation({
+    mutationFn: (body: ConventionPatch) =>
+      unwrap(LoansService.loansUpdateConvention({ path, body })),
+    onSuccess: invalidate,
+  });
+  const remove = useMutation({
+    mutationFn: () => unwrap(LoansService.loansDeleteConvention({ path })),
+    onSuccess: invalidate,
+  });
+  const sign = useMutation({
+    mutationFn: () => unwrap(LoansService.loansSignConvention({ path })),
+    onSuccess: invalidate,
+  });
+
+  return { create, update, remove, sign };
 }

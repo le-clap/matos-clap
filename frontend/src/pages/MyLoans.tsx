@@ -1,12 +1,13 @@
 import { PackageCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LoanStatusBadge } from '@/components/ui/StatusBadge';
+import { ConventionStatusBadge, LoanStatusBadge } from '@/components/ui/StatusBadge';
 import { useLoans } from '@/hooks/useLoans';
 import { formatMoney, formatWeekday } from '@/lib/format';
 import { isOverdue } from '@/lib/loanStatus';
@@ -71,6 +72,15 @@ export function MyLoansPage() {
                       </Badge>
                     ))}
                   </div>
+                  {loan.convention_status && (
+                    <Link
+                      to={`/my/loans/${loan.id}/convention`}
+                      className="mt-3 inline-flex items-center gap-2 text-sm underline-offset-2 hover:underline"
+                    >
+                      <ConventionStatusBadge status={loan.convention_status} borrowerView />
+                      <span className="text-content-muted">Voir la convention →</span>
+                    </Link>
+                  )}
                 </div>
                 {loan.total_deposit_cents > 0 && (
                   <div className="text-right">
